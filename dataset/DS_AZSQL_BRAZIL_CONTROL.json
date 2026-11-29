@@ -1,0 +1,16 @@
+{
+	"name": "DS_AZSQL_BRAZIL_CONTROL",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_AZSQL_BLOOMBERG",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [],
+		"typeProperties": {
+			"schema": "dbo",
+			"table": "vb_tbl_job_dtls"
+		}
+	}
+}
