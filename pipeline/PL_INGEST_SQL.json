@@ -109,6 +109,26 @@
 						}
 					}
 				}
+			},
+			{
+				"name": "IF_New_Data",
+				"description": "checks whether the source table contains new records that have not yet been loaded into ADLS.",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "Lookup_Current_Max_Watermark",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@and(\n    not(\n        equals(\n            activity('Lookup_Current_Max_Watermark').output.firstRow.current_max_watermark,\n            null\n        )\n    ),\n    greater(\n        int(\n            coalesce(\n                activity('Lookup_Current_Max_Watermark').output.firstRow.current_max_watermark,\n                0\n            )\n        ),\n        int(\n            coalesce(\n                activity('Lookup_Previous_Watermark').output.firstRow.last_watermark_value,\n                '0'\n            )\n        )\n    )\n)",
+						"type": "Expression"
+					}
+				}
 			}
 		],
 		"parameters": {
