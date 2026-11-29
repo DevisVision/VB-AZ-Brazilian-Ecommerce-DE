@@ -1,0 +1,12 @@
+{
+	"name": "PL_INGEST_SQL",
+	"properties": {
+		"description": "Receives the SQL job ID from the master pipeline",
+		"parameters": {
+			"p_job_id": {
+				"type": "string"
+			}
+		},
+		"annotations": []
+	}
+}
