@@ -237,14 +237,14 @@
 									},
 									"last_watermark_value": {
 										"value": {
-											"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.watermark_column",
+											"value": "@string(activity('Lookup_Current_Max_Watermark').output.firstRow.current_max_watermark)",
 											"type": "Expression"
 										},
 										"type": "String"
 									},
 									"watermark_column": {
 										"value": {
-											"value": "@string(activity('Lookup_Current_Max_Watermark').output.firstRow.current_max_watermark)",
+											"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.watermark_column",
 											"type": "Expression"
 										},
 										"type": "String"
