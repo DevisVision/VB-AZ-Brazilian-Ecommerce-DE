@@ -1,0 +1,22 @@
+{
+	"name": "LS_ONPREM_SQLSERVER",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"description": "Dedicated SQL Server source dataset",
+		"annotations": [],
+		"type": "SqlServer",
+		"typeProperties": {
+			"server": ".",
+			"database": "BrazilianEcommerceDB",
+			"encrypt": "mandatory",
+			"trustServerCertificate": true,
+			"authenticationType": "SQL",
+			"userName": "vb-admin",
+			"encryptedCredential": "eyJDcmVkZW50aWFsSWQiOiJlYmE5MzFkMS05YTRjLTQ1YTUtYTU0OC04OGE4YjJlMWI2ZmEiLCJWZXJzaW9uIjoiMi4wIiwiQ2xhc3NUeXBlIjoiTWljcm9zb2Z0LkRhdGFQcm94eS5Db3JlLkludGVyU2VydmljZURhdGFDb250cmFjdC5DcmVkZW50aWFsU1UwNkNZMTQifQ=="
+		},
+		"connectVia": {
+			"referenceName": "vbbloombergSHIR",
+			"type": "IntegrationRuntimeReference"
+		}
+	}
+}
