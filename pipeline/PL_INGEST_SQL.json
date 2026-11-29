@@ -127,7 +127,45 @@
 					"expression": {
 						"value": "@and(\n    not(\n        equals(\n            activity('Lookup_Current_Max_Watermark').output.firstRow.current_max_watermark,\n            null\n        )\n    ),\n    greater(\n        int(\n            coalesce(\n                activity('Lookup_Current_Max_Watermark').output.firstRow.current_max_watermark,\n                0\n            )\n        ),\n        int(\n            coalesce(\n                activity('Lookup_Previous_Watermark').output.firstRow.last_watermark_value,\n                '0'\n            )\n        )\n    )\n)",
 						"type": "Expression"
-					}
+					},
+					"ifTrueActivities": [
+						{
+							"name": "Copy_SQL_To_Landing",
+							"description": "Incrementally copy SQL Server records to ADLS Bronze as Parquet\n",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "SqlServerSource",
+									"sqlReaderQuery": {
+										"value": "@concat(\n    'SELECT * FROM [',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.table_schema,\n    '].[',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.table_name,\n    '] WHERE [',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.watermark_column,\n    '] > ',\n    string(\n        int(\n            coalesce(\n                activity('Lookup_Previous_Watermark').output.firstRow.last_watermark_value,\n                '0'\n            )\n        )\n    ),\n    ' AND [',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.watermark_column,\n    '] <= ',\n    string(\n        int(\n            activity('Lookup_Current_Max_Watermark').output.firstRow.current_max_watermark\n        )\n    )\n)",
+										"type": "Expression"
+									},
+									"queryTimeout": "02:00:00",
+									"partitionOption": "None"
+								},
+								"enableStaging": false
+							},
+							"inputs": [
+								{
+									"referenceName": "DS_SQLSERVER_BRAZIL_SOURCE",
+									"type": "DatasetReference",
+									"parameters": {
+										"p_schema": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.table_schema",
+										"p_table": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.table_name"
+									}
+								}
+							]
+						}
+					]
 				}
 			}
 		],
