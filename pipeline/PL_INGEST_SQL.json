@@ -2,6 +2,115 @@
 	"name": "PL_INGEST_SQL",
 	"properties": {
 		"description": "Receives the SQL job ID from the master pipeline\nThe master pipeline will pass the job ID when calling this pipeline.",
+		"activities": [
+			{
+				"name": "Lookup_SQL_Job_Metadata",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "@concat(\n    'EXEC dbo.vb_get_job_dtls @job_id = ',\n    string(pipeline().parameters.p_job_id)\n)",
+							"type": "Expression"
+						},
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "DS_AZSQL_BRAZIL_CONTROL",
+						"type": "DatasetReference"
+					}
+				}
+			},
+			{
+				"name": "Lookup_Previous_Watermark",
+				"description": "Get the previous watermark",
+				"type": "Lookup",
+				"dependsOn": [
+					{
+						"activity": "Lookup_SQL_Job_Metadata",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "@concat(\n    'SELECT watermark_column, last_watermark_value ',\n    'FROM dbo.vb_tbl_watermark ',\n    'WHERE job_id = ',\n    string(pipeline().parameters.p_job_id),\n    ' AND watermark_column = ''',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.watermark_column,\n    ''''\n)",
+							"type": "Expression"
+						},
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "DS_AZSQL_BRAZIL_CONTROL",
+						"type": "DatasetReference"
+					}
+				}
+			},
+			{
+				"name": "Lookup_Current_Max_Watermark",
+				"description": "Querying the on-premises SQL Server to find the latest identity value.",
+				"type": "Lookup",
+				"dependsOn": [
+					{
+						"activity": "Lookup_Previous_Watermark",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SqlServerSource",
+						"sqlReaderQuery": "@concat(\n    'SELECT MAX([',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.watermark_column,\n    ']) AS current_max_watermark FROM [',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.table_schema,\n    '].[',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.table_name,\n    ']'\n)",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "DS_SQLSERVER_BRAZIL_SOURCE",
+						"type": "DatasetReference",
+						"parameters": {
+							"p_schema": {
+								"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.table_schema",
+								"type": "Expression"
+							},
+							"p_table": {
+								"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.table_name",
+								"type": "Expression"
+							}
+						}
+					}
+				}
+			}
+		],
 		"parameters": {
 			"p_job_id": {
 				"type": "int"
