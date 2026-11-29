@@ -1700,7 +1700,7 @@
 										"storedProcedureParameters": {
 											"error_dtls": {
 												"value": {
-													"value": "No new records found. Watermark has not changed.",
+													"value": "No new records found. Watermark unchanged.",
 													"type": "Expression"
 												},
 												"type": "String"
@@ -1714,7 +1714,7 @@
 											},
 											"job_status": {
 												"value": {
-													"value": "'SKIPPED'",
+													"value": "SKIPPED",
 													"type": "Expression"
 												},
 												"type": "String"
