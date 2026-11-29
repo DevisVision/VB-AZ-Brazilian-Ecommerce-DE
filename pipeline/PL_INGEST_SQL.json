@@ -386,11 +386,11 @@
 										"type": "String"
 									},
 									"records_read": {
-										"value": "0",
+										"value": null,
 										"type": "Int64"
 									},
 									"records_written": {
-										"value": "0",
+										"value": null,
 										"type": "Int64"
 									},
 									"source_file": {
