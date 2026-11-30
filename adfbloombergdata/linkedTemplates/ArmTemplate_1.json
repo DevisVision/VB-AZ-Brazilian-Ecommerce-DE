@@ -58,7 +58,7 @@
 							"source": {
 								"type": "AzureSqlSource",
 								"sqlReaderQuery": {
-									"value": "@if(\n    equals(variables('Trigger_variable'), 'ALL'),\n    'EXEC dbo.vb_get_job_config',\n    concat(\n        'EXEC dbo.vb_get_job_config @source_type = ''',\n        variables('Trigger_variable'),\n        ''''\n    )\n)",
+									"value": "@if(\n    equals(toUpper(variables('Trigger_variable')), 'ALL'),\n    'EXEC dbo.vb_get_job_config',\n    concat(\n        'EXEC dbo.vb_get_job_config @source_type = ''',\n        toUpper(variables('Trigger_variable')),\n        ''''\n    )\n)",
 									"type": "Expression"
 								},
 								"queryTimeout": "02:00:00",
