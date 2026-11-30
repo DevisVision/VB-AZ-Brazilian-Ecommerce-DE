@@ -2005,7 +2005,7 @@
 												]
 											},
 											{
-												"value": "SQL_SERVER",
+												"value": "SQL",
 												"activities": [
 													{
 														"name": "EXEC_PL_INGEST_SQL",
