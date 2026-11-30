@@ -42,7 +42,7 @@
 					"source": {
 						"type": "AzureSqlSource",
 						"sqlReaderQuery": {
-							"value": "@if(\n    equals(variables('Trigger_variable'), 'ALL'),\n    'EXEC dbo.vb_get_job_config',\n    concat(\n        'SELECT j.job_id, j.job_name, j.job_description, j.source_id, s.source_name, s.source_type, s.connection_name, j.layer_name, j.load_type, j.pipeline_name FROM dbo.vb_tbl_job AS j INNER JOIN dbo.vb_tbl_source AS s ON j.source_id = s.source_id WHERE j.active_flag = 1 AND s.active_flag = 1 AND j.job_id = ',\n        string(int(variables('Trigger_variable')))\n    )\n)",
+							"value": "@if(\n    equals(variables('Trigger_variable'), 'ALL'),\n    'EXEC dbo.vb_get_job_config',\n    if(\n        equals(variables('Trigger_variable'), 'SQL'),\n        'EXEC dbo.vb_get_job_config @source_type = ''SQL_SERVER''',\n        concat(\n            'EXEC dbo.vb_get_job_config @source_type = ''',\n            variables('Trigger_variable'),\n            ''''\n        )\n    )\n)",
 							"type": "Expression"
 						},
 						"queryTimeout": "02:00:00",
