@@ -2003,6 +2003,33 @@
 														}
 													}
 												]
+											},
+											{
+												"value": "SQL_SERVER",
+												"activities": [
+													{
+														"name": "EXEC_PL_INGEST_SQL",
+														"type": "ExecutePipeline",
+														"dependsOn": [],
+														"policy": {
+															"secureInput": false
+														},
+														"userProperties": [],
+														"typeProperties": {
+															"pipeline": {
+																"referenceName": "PL_INGEST_SQL",
+																"type": "PipelineReference"
+															},
+															"waitOnCompletion": true,
+															"parameters": {
+																"p_job_id": {
+																	"value": "@item().job_id",
+																	"type": "Expression"
+																}
+															}
+														}
+													}
+												]
 											}
 										]
 									}
@@ -2023,7 +2050,8 @@
 				"lastPublishTime": "2026-11-24T14:50:26Z"
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_CSV')]"
+				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_CSV')]",
+				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SQL')]"
 			]
 		},
 		{
