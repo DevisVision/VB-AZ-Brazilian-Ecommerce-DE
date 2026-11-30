@@ -30,7 +30,7 @@
 						"typeProperties": {
 							"variableName": "Trigger_variable",
 							"value": {
-								"value": "@toUpper(\n    if(\n        equals(pipeline().parameters.Trigger, null),\n        pipeline().TriggerName,\n        pipeline().parameters.Trigger\n    )\n)",
+								"value": "@toUpper(string(pipeline().parameters.Trigger))",
 								"type": "Expression"
 							}
 						}
@@ -58,7 +58,7 @@
 							"source": {
 								"type": "AzureSqlSource",
 								"sqlReaderQuery": {
-									"value": "@concat(\n    'EXEC dbo.vb_get_job_config @source_type = ''',\n    toUpper(replace(variables('Trigger_variable'), 'TR_', '')),\n    ''''\n)",
+									"value": "@if(\n    equals(variables('Trigger_variable'), 'ALL'),\n    'EXEC dbo.vb_get_job_config',\n    concat(\n        'SELECT j.job_id, j.job_name, j.job_description, j.source_id, s.source_name, s.source_type, s.connection_name, j.layer_name, j.load_type, j.pipeline_name FROM dbo.vb_tbl_job AS j INNER JOIN dbo.vb_tbl_source AS s ON j.source_id = s.source_id WHERE j.active_flag = 1 AND s.active_flag = 1 AND j.job_id = ',\n        string(int(variables('Trigger_variable')))\n    )\n)",
 									"type": "Expression"
 								},
 								"queryTimeout": "02:00:00",
