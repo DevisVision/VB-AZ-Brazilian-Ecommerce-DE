@@ -1802,6 +1802,433 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/PL_INGEST_SQL1')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Lookup_SQL_Job_Metadata",
+						"type": "Lookup",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "AzureSqlSource",
+								"sqlReaderQuery": {
+									"value": "@concat(\n    'EXEC dbo.vb_get_job_dtls @job_id = ',\n    string(pipeline().parameters.p_job_id)\n)\n",
+									"type": "Expression"
+								},
+								"queryTimeout": "02:00:00",
+								"partitionOption": "None"
+							},
+							"dataset": {
+								"referenceName": "DS_AZSQL_BRAZIL_CONTROL",
+								"type": "DatasetReference",
+								"parameters": {}
+							}
+						}
+					},
+					{
+						"name": "SP_Start_Log_Entry",
+						"type": "SqlServerStoredProcedure",
+						"dependsOn": [
+							{
+								"activity": "Lookup_SQL_Job_Metadata",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"storedProcedureName": "[[dbo].[vb_start_log_entry]",
+							"storedProcedureParameters": {
+								"job_id": {
+									"value": {
+										"value": "@pipeline().parameters.p_job_id",
+										"type": "Expression"
+									},
+									"type": "Int32"
+								},
+								"pipeline_id": {
+									"value": {
+										"value": "@pipeline().Pipeline",
+										"type": "Expression"
+									},
+									"type": "String"
+								},
+								"pipeline_run_id": {
+									"value": {
+										"value": "@pipeline().RunId",
+										"type": "Expression"
+									},
+									"type": "String"
+								},
+								"source_file": {
+									"value": {
+										"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.table_name",
+										"type": "Expression"
+									},
+									"type": "String"
+								},
+								"target_path": {
+									"value": {
+										"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.target_path",
+										"type": "Expression"
+									},
+									"type": "String"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "LS_AZSQL_BLOOMBERG",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "Lookup_Previous_Watermark",
+						"type": "Lookup",
+						"dependsOn": [
+							{
+								"activity": "SP_Start_Log_Entry",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "AzureSqlSource",
+								"sqlReaderQuery": {
+									"value": "@concat(\n    'SELECT watermark_column, last_watermark_value ',\n    'FROM dbo.vb_tbl_watermark ',\n    'WHERE job_id = ',\n    string(pipeline().parameters.p_job_id),\n    ' AND watermark_column = ''',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.watermark_column,\n    ''''\n)",
+									"type": "Expression"
+								},
+								"queryTimeout": "02:00:00",
+								"partitionOption": "None"
+							},
+							"dataset": {
+								"referenceName": "DS_AZSQL_BRAZIL_CONTROL",
+								"type": "DatasetReference",
+								"parameters": {}
+							}
+						}
+					},
+					{
+						"name": "Lookup_Current_Max_Watermark",
+						"type": "Lookup",
+						"dependsOn": [
+							{
+								"activity": "Lookup_Previous_Watermark",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "SqlServerSource",
+								"sqlReaderQuery": {
+									"value": "@concat(\n    'SELECT MAX([',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.watermark_column,\n    ']) AS current_max_watermark FROM [',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.table_schema,\n    '].[',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.table_name,\n    ']'\n)",
+									"type": "Expression"
+								},
+								"queryTimeout": "02:00:00",
+								"partitionOption": "None"
+							},
+							"dataset": {
+								"referenceName": "DS_SQLSERVER_BRAZIL_SOURCE",
+								"type": "DatasetReference",
+								"parameters": {
+									"p_schema": {
+										"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.table_schema",
+										"type": "Expression"
+									},
+									"p_table": {
+										"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.table_name",
+										"type": "Expression"
+									}
+								}
+							},
+							"firstRowOnly": true
+						}
+					},
+					{
+						"name": "IF_New_Data",
+						"type": "IfCondition",
+						"dependsOn": [
+							{
+								"activity": "Lookup_Current_Max_Watermark",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"expression": {
+								"value": "@and(\n    not(\n        equals(\n            activity('Lookup_Current_Max_Watermark').output.firstRow.current_max_watermark,\n            null\n        )\n    ),\n    greater(\n        int(\n            coalesce(\n                activity('Lookup_Current_Max_Watermark').output.firstRow.current_max_watermark,\n                0\n            )\n        ),\n        int(\n            coalesce(\n                activity('Lookup_Previous_Watermark').output.firstRow.last_watermark_value,\n                '0'\n            )\n        )\n    )\n)",
+								"type": "Expression"
+							},
+							"ifTrueActivities": [
+								{
+									"name": "Copy_SQL_To_Landing",
+									"type": "Copy",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "SqlServerSource",
+											"sqlReaderQuery": {
+												"value": "@concat(\n    'SELECT * FROM [',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.table_schema,\n    '].[',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.table_name,\n    '] WHERE [',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.watermark_column,\n    '] > ',\n    string(\n        int(\n            coalesce(\n                activity('Lookup_Previous_Watermark').output.firstRow.last_watermark_value,\n                '0'\n            )\n        )\n    ),\n    ' AND [',\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.watermark_column,\n    '] <= ',\n    string(\n        int(\n            activity('Lookup_Current_Max_Watermark').output.firstRow.current_max_watermark\n        )\n    )\n)",
+												"type": "Expression"
+											},
+											"queryTimeout": "02:00:00",
+											"partitionOption": "None"
+										},
+										"sink": {
+											"type": "ParquetSink",
+											"storeSettings": {
+												"type": "AzureBlobFSWriteSettings"
+											},
+											"formatSettings": {
+												"type": "ParquetWriteSettings"
+											}
+										},
+										"enableStaging": false,
+										"translator": {
+											"type": "TabularTranslator",
+											"typeConversion": true,
+											"typeConversionSettings": {
+												"allowDataTruncation": true,
+												"treatBooleanAsNumber": false
+											}
+										}
+									},
+									"inputs": [
+										{
+											"referenceName": "DS_SQLSERVER_BRAZIL_SOURCE",
+											"type": "DatasetReference",
+											"parameters": {
+												"p_schema": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.table_schema",
+												"p_table": {
+													"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.table_name",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "DS_ADLS_BRAZIL_LANDING_PARQUET",
+											"type": "DatasetReference",
+											"parameters": {
+												"p_file_system": {
+													"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.target_container",
+													"type": "Expression"
+												},
+												"p_directory": {
+													"value": "@concat(\n    activity('Lookup_SQL_Job_Metadata').output.firstRow.target_path,\n    '/',\n    formatDateTime(utcnow(), 'yyyy/MM/dd')\n)",
+													"type": "Expression"
+												},
+												"p_file_name": {
+													"value": "@concat(\n    toLower(activity('Lookup_SQL_Job_Metadata').output.firstRow.table_name),\n    '_',\n    formatDateTime(utcnow(), 'yyyyMMdd_HHmmss'),\n    '.parquet'\n)",
+													"type": "Expression"
+												}
+											}
+										}
+									]
+								},
+								{
+									"name": "SP_Update_Watermark",
+									"type": "SqlServerStoredProcedure",
+									"dependsOn": [
+										{
+											"activity": "Copy_SQL_To_Landing",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"storedProcedureName": "[[dbo].[vb_update_watermark]",
+										"storedProcedureParameters": {
+											"job_id": {
+												"value": {
+													"value": "@pipeline().parameters.p_job_id\n",
+													"type": "Expression"
+												},
+												"type": "Int32"
+											},
+											"last_watermark_value": {
+												"value": {
+													"value": "@string(activity('Lookup_Current_Max_Watermark').output.firstRow.current_max_watermark)",
+													"type": "Expression"
+												},
+												"type": "String"
+											},
+											"watermark_column": {
+												"value": {
+													"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.watermark_column",
+													"type": "Expression"
+												},
+												"type": "String"
+											}
+										}
+									},
+									"linkedServiceName": {
+										"referenceName": "LS_AZSQL_BLOOMBERG",
+										"type": "LinkedServiceReference"
+									}
+								},
+								{
+									"name": "SP_End_Log_Success",
+									"type": "SqlServerStoredProcedure",
+									"dependsOn": [
+										{
+											"activity": "SP_Update_Watermark",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"storedProcedureName": "[[dbo].[vb_end_log_entry]",
+										"storedProcedureParameters": {
+											"error_dtls": {
+												"value": {
+													"value": "@null",
+													"type": "Expression"
+												},
+												"type": "String"
+											},
+											"job_id": {
+												"value": {
+													"value": "@pipeline().parameters.p_job_id",
+													"type": "Expression"
+												},
+												"type": "Int32"
+											},
+											"job_status": {
+												"value": "SUCCESS",
+												"type": "String"
+											},
+											"pipeline_run_id": {
+												"value": {
+													"value": "@pipeline().RunId",
+													"type": "Expression"
+												},
+												"type": "String"
+											},
+											"records_read": {
+												"value": {
+													"value": "@activity('Copy_SQL_To_Landing').output.rowsRead",
+													"type": "Expression"
+												},
+												"type": "Int64"
+											},
+											"records_written": {
+												"value": {
+													"value": "@activity('Copy_SQL_To_Landing').output.rowsCopied",
+													"type": "Expression"
+												},
+												"type": "Int64"
+											},
+											"source_file": {
+												"value": {
+													"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.table_name ",
+													"type": "Expression"
+												},
+												"type": "String"
+											},
+											"target_path": {
+												"value": {
+													"value": "@activity('Lookup_SQL_Job_Metadata').output.firstRow.target_path",
+													"type": "Expression"
+												},
+												"type": "String"
+											}
+										}
+									},
+									"linkedServiceName": {
+										"referenceName": "LS_AZSQL_BLOOMBERG",
+										"type": "LinkedServiceReference"
+									}
+								}
+							]
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"p_job_id": {
+						"type": "string"
+					}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/DS_AZSQL_BRAZIL_CONTROL')]",
+				"[concat(variables('factoryId'), '/linkedServices/LS_AZSQL_BLOOMBERG')]",
+				"[concat(variables('factoryId'), '/datasets/DS_SQLSERVER_BRAZIL_SOURCE')]",
+				"[concat(variables('factoryId'), '/datasets/DS_ADLS_BRAZIL_LANDING_PARQUET')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/PL_MASTER_INGESTION')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
@@ -2023,7 +2450,7 @@
 															"waitOnCompletion": true,
 															"parameters": {
 																"p_job_id": {
-																	"value": "@item().job_id",
+																	"value": "@item().jobid",
 																	"type": "Expression"
 																}
 															}
