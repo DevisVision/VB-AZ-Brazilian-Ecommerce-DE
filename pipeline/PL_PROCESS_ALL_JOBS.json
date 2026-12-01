@@ -107,7 +107,7 @@
 													"waitOnCompletion": true,
 													"parameters": {
 														"p_job_id": {
-															"value": "@item().job_id",
+															"value": "@item().jobid",
 															"type": "Expression"
 														}
 													}
