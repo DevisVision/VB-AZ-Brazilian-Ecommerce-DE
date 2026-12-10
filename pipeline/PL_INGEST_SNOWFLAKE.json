@@ -93,6 +93,51 @@
 					"referenceName": "LS_AZSQL_BLOOMBERG",
 					"type": "LinkedServiceReference"
 				}
+			},
+			{
+				"name": "Copy_Snowflake_To_Landing",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "SP_Start_Log_Entry",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SnowflakeV2Source",
+						"exportSettings": {
+							"type": "SnowflakeExportCopyCommand"
+						}
+					},
+					"enableStaging": false
+				},
+				"inputs": [
+					{
+						"referenceName": "DS_SNOWFLAKE_VBBLOOMBERG_SOURCE",
+						"type": "DatasetReference",
+						"parameters": {
+							"p_schema": {
+								"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_schema",
+								"type": "Expression"
+							},
+							"p_table": {
+								"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name",
+								"type": "Expression"
+							}
+						}
+					}
+				]
 			}
 		],
 		"parameters": {
