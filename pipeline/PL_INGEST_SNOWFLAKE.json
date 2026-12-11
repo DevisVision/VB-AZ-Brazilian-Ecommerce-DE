@@ -158,7 +158,13 @@
 				"outputs": [
 					{
 						"referenceName": "DS_ADLS_SNOWFLAKE_PARQUET_SINK",
-						"type": "DatasetReference"
+						"type": "DatasetReference",
+						"parameters": {
+							"p_container": {
+								"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_container",
+								"type": "Expression"
+							}
+						}
 					}
 				]
 			}
