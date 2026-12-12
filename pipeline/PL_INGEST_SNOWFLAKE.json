@@ -35,7 +35,7 @@
 				"type": "SqlServerStoredProcedure",
 				"dependsOn": [
 					{
-						"activity": "Lookup_Snowflake_Job_Metadata",
+						"activity": "Set_Run_Timestamp_IST",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -163,15 +163,49 @@
 							"p_container": {
 								"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_container",
 								"type": "Expression"
+							},
+							"p_folder_path": {
+								"value": "@concat(\n    activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_path,\n    '/',\n    formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd')\n)",
+								"type": "Expression"
+							},
+							"p_file_name": {
+								"value": "@concat(\n    toLower(activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name),\n    '_Initial_',\n    formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),\n    '.parquet'\n)",
+								"type": "Expression"
 							}
 						}
 					}
 				]
+			},
+			{
+				"name": "Set_Run_Timestamp_IST",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "Lookup_Snowflake_Job_Metadata",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "v_run_timestamp",
+					"value": "@convertTimeZone(\n    utcNow(),\n    'UTC',\n    'India Standard Time'\n)"
+				}
 			}
 		],
 		"parameters": {
 			"p_job_id": {
 				"type": "int"
+			}
+		},
+		"variables": {
+			"v_run_timestamp": {
+				"type": "String"
 			}
 		},
 		"annotations": []
