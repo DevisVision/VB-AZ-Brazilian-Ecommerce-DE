@@ -76,7 +76,10 @@
 				"typeProperties": {
 					"source": {
 						"type": "SnowflakeV2Source",
-						"query": "@concat(\n    'SELECT INITIAL_LOAD_COMPLETED ',\n    'FROM VBBLOOMBERG_DB.SOURCE_SCHEMA.SNOWFLAKE_LOAD_CONTROL ',\n    'WHERE JOB_ID = ',\n    string(pipeline().parameters.p_job_id)\n)",
+						"query": {
+							"value": "@concat(\n    'SELECT INITIAL_LOAD_COMPLETED ',\n    'FROM VBBLOOMBERG_DB.SOURCE_SCHEMA.SNOWFLAKE_LOAD_CONTROL ',\n    'WHERE JOB_ID = ',\n    string(pipeline().parameters.p_job_id)\n)",
+							"type": "Expression"
+						},
 						"exportSettings": {
 							"type": "SnowflakeExportCopyCommand"
 						},
