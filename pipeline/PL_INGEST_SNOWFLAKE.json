@@ -176,6 +176,34 @@
 						"value": "@equals(\n    activity('Lookup_Snowflake_Load_Status').output.firstRow.INITIAL_LOAD_COMPLETED,\n    false\n)",
 						"type": "Expression"
 					},
+					"ifFalseActivities": [
+						{
+							"name": "Script_Read_Snowflake_CDC",
+							"type": "Script",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"linkedServiceName": {
+								"referenceName": "LS_SNOWFLAKE_VBBLOOMBERG",
+								"type": "LinkedServiceReference"
+							},
+							"typeProperties": {
+								"scripts": [
+									{
+										"type": "Query"
+									}
+								],
+								"scriptBlockExecutionTimeout": "02:00:00",
+								"treatDecimalAsString": false
+							}
+						}
+					],
 					"ifTrueActivities": [
 						{
 							"name": "Copy_Snowflake_To_Landing",
@@ -243,6 +271,40 @@
 									}
 								}
 							]
+						},
+						{
+							"name": "Script_Mark_Initial_Load_Completed",
+							"type": "Script",
+							"dependsOn": [
+								{
+									"activity": "Copy_Snowflake_To_Landing",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"linkedServiceName": {
+								"referenceName": "LS_SNOWFLAKE_VBBLOOMBERG",
+								"type": "LinkedServiceReference"
+							},
+							"typeProperties": {
+								"scripts": [
+									{
+										"type": "Query",
+										"text": "@concat(\n    'CALL VBBLOOMBERG_DB.SOURCE_SCHEMA.MARK_INITIAL_LOAD_COMPLETED(',\n    string(pipeline().parameters.p_job_id),\n    ')'\n)"
+									}
+								],
+								"scriptBlockExecutionTimeout": "02:00:00",
+								"treatDecimalAsString": false
+							}
 						}
 					]
 				}

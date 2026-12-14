@@ -119,12 +119,25 @@
 										"value": "SNOWFLAKE",
 										"activities": [
 											{
-												"name": "Wait3",
-												"type": "Wait",
+												"name": "EXEC_PL_INGEST_SNOWFLAKE",
+												"type": "ExecutePipeline",
 												"dependsOn": [],
+												"policy": {
+													"secureInput": false
+												},
 												"userProperties": [],
 												"typeProperties": {
-													"waitTimeInSeconds": 1
+													"pipeline": {
+														"referenceName": "PL_INGEST_SNOWFLAKE",
+														"type": "PipelineReference"
+													},
+													"waitOnCompletion": true,
+													"parameters": {
+														"p_job_id": {
+															"value": "@item().job_id",
+															"type": "Expression"
+														}
+													}
 												}
 											}
 										]
