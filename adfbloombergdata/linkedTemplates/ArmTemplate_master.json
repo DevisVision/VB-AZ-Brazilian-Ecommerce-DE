@@ -31,6 +31,14 @@
 			"type": "secureString",
 			"metadata": "Secure string for 'password' of 'LS_ONPREM_SQLSERVER'"
 		},
+		"LS_SNOWFLAKE_VBBLOOMBERG_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'LS_SNOWFLAKE_VBBLOOMBERG'"
+		},
+		"AzureBlobStorage1_sasUri": {
+			"type": "secureString",
+			"metadata": "Secure string for 'sasUri' of 'AzureBlobStorage1'"
+		},
 		"AzureSqlDatabase1_properties_typeProperties_server": {
 			"type": "string",
 			"defaultValue": "vbdbbloombergserver.database.windows.net"
@@ -67,6 +75,10 @@
 			"type": "string",
 			"defaultValue": "vbadmin"
 		},
+		"LS_AZURE_BLOB_SNOWFLAKE_STAGING_sasUri": {
+			"type": "secureString",
+			"metadata": "Secure string for 'sasUri' of 'LS_AZURE_BLOB_SNOWFLAKE_STAGING'"
+		},
 		"LS_ONPREM_SQLSERVER_properties_typeProperties_server": {
 			"type": "string",
 			"defaultValue": "."
@@ -78,6 +90,18 @@
 		"LS_ONPREM_SQLSERVER_properties_typeProperties_userName": {
 			"type": "string",
 			"defaultValue": "vb-admin"
+		},
+		"LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "VBBLOOMBERG_DB"
+		},
+		"LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_role": {
+			"type": "string",
+			"defaultValue": "ACCOUNTADMIN"
+		},
+		"LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_host": {
+			"type": "string",
+			"defaultValue": "MRUZZKQ-MF59567.snowflakecomputing.com"
 		},
 		"vbbloombergSHIR_properties_typeProperties_linkedInfo_resourceId": {
 			"type": "string",
@@ -125,8 +149,11 @@
 					"LS_AZSQL_BLOOMBERG_password": {
 						"value": "[parameters('LS_AZSQL_BLOOMBERG_password')]"
 					},
-					"LS_ONPREM_SQLSERVER_password": {
-						"value": "[parameters('LS_ONPREM_SQLSERVER_password')]"
+					"LS_SNOWFLAKE_VBBLOOMBERG_password": {
+						"value": "[parameters('LS_SNOWFLAKE_VBBLOOMBERG_password')]"
+					},
+					"AzureBlobStorage1_sasUri": {
+						"value": "[parameters('AzureBlobStorage1_sasUri')]"
 					},
 					"AzureSqlDatabase1_properties_typeProperties_server": {
 						"value": "[parameters('AzureSqlDatabase1_properties_typeProperties_server')]"
@@ -155,17 +182,20 @@
 					"LS_AZSQL_BLOOMBERG_properties_typeProperties_userName": {
 						"value": "[parameters('LS_AZSQL_BLOOMBERG_properties_typeProperties_userName')]"
 					},
+					"LS_AZURE_BLOB_SNOWFLAKE_STAGING_sasUri": {
+						"value": "[parameters('LS_AZURE_BLOB_SNOWFLAKE_STAGING_sasUri')]"
+					},
+					"LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_database": {
+						"value": "[parameters('LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_database')]"
+					},
+					"LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_role": {
+						"value": "[parameters('LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_role')]"
+					},
+					"LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_host": {
+						"value": "[parameters('LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_host')]"
+					},
 					"vbbloombergSHIR_properties_typeProperties_linkedInfo_resourceId": {
 						"value": "[parameters('vbbloombergSHIR_properties_typeProperties_linkedInfo_resourceId')]"
-					},
-					"LS_ONPREM_SQLSERVER_properties_typeProperties_server": {
-						"value": "[parameters('LS_ONPREM_SQLSERVER_properties_typeProperties_server')]"
-					},
-					"LS_ONPREM_SQLSERVER_properties_typeProperties_database": {
-						"value": "[parameters('LS_ONPREM_SQLSERVER_properties_typeProperties_database')]"
-					},
-					"LS_ONPREM_SQLSERVER_properties_typeProperties_userName": {
-						"value": "[parameters('LS_ONPREM_SQLSERVER_properties_typeProperties_userName')]"
 					}
 				}
 			},
@@ -184,6 +214,18 @@
 				"parameters": {
 					"factoryName": {
 						"value": "[parameters('factoryName')]"
+					},
+					"LS_ONPREM_SQLSERVER_password": {
+						"value": "[parameters('LS_ONPREM_SQLSERVER_password')]"
+					},
+					"LS_ONPREM_SQLSERVER_properties_typeProperties_server": {
+						"value": "[parameters('LS_ONPREM_SQLSERVER_properties_typeProperties_server')]"
+					},
+					"LS_ONPREM_SQLSERVER_properties_typeProperties_database": {
+						"value": "[parameters('LS_ONPREM_SQLSERVER_properties_typeProperties_database')]"
+					},
+					"LS_ONPREM_SQLSERVER_properties_typeProperties_userName": {
+						"value": "[parameters('LS_ONPREM_SQLSERVER_properties_typeProperties_userName')]"
 					}
 				}
 			},
