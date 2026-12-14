@@ -205,7 +205,14 @@
 										"type": "ParquetWriteSettings"
 									}
 								},
-								"enableStaging": false,
+								"enableStaging": true,
+								"stagingSettings": {
+									"linkedServiceName": {
+										"referenceName": "LS_ADLS_BRAZIL_LANDING",
+										"type": "LinkedServiceReference"
+									},
+									"path": "landing/staging/snowflake"
+								},
 								"translator": {
 									"type": "TabularTranslator",
 									"typeConversion": true,
