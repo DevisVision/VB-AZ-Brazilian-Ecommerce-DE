@@ -196,7 +196,8 @@
 							"typeProperties": {
 								"scripts": [
 									{
-										"type": "Query"
+										"type": "Query",
+										"text": "ASDA"
 									}
 								],
 								"scriptBlockExecutionTimeout": "02:00:00",
@@ -299,7 +300,10 @@
 								"scripts": [
 									{
 										"type": "Query",
-										"text": "@concat(\n    'CALL VBBLOOMBERG_DB.SOURCE_SCHEMA.MARK_INITIAL_LOAD_COMPLETED(',\n    string(pipeline().parameters.p_job_id),\n    ')'\n)"
+										"text": {
+											"value": "@concat(\n    'CALL VBBLOOMBERG_DB.SOURCE_SCHEMA.MARK_INITIAL_LOAD_COMPLETED(',\n    string(pipeline().parameters.p_job_id),\n    ')'\n)",
+											"type": "Expression"
+										}
 									}
 								],
 								"scriptBlockExecutionTimeout": "02:00:00",
