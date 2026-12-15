@@ -1187,35 +1187,6 @@
 								"value": "@equals(\n    activity('Lookup_Snowflake_Load_Status').output.firstRow.INITIAL_LOAD_COMPLETED,\n    false\n)",
 								"type": "Expression"
 							},
-							"ifFalseActivities": [
-								{
-									"name": "Script_Read_Snowflake_CDC",
-									"type": "Script",
-									"dependsOn": [],
-									"policy": {
-										"timeout": "0.12:00:00",
-										"retry": 0,
-										"retryIntervalInSeconds": 30,
-										"secureOutput": false,
-										"secureInput": false
-									},
-									"userProperties": [],
-									"linkedServiceName": {
-										"referenceName": "LS_SNOWFLAKE_VBBLOOMBERG",
-										"type": "LinkedServiceReference"
-									},
-									"typeProperties": {
-										"scripts": [
-											{
-												"type": "Query",
-												"text": "ASDA"
-											}
-										],
-										"scriptBlockExecutionTimeout": "02:00:00",
-										"treatDecimalAsString": false
-									}
-								}
-							],
 							"ifTrueActivities": [
 								{
 									"name": "Copy_Snowflake_To_Landing",
@@ -1344,8 +1315,8 @@
 				"[concat(variables('factoryId'), '/datasets/DS_AZSQL_BRAZIL_CONTROL')]",
 				"[concat(variables('factoryId'), '/datasets/DS_SNOWFLAKE_VBBLOOMBERG_SOURCE')]",
 				"[concat(variables('factoryId'), '/linkedServices/LS_AZSQL_BLOOMBERG')]",
-				"[concat(variables('factoryId'), '/linkedServices/LS_SNOWFLAKE_VBBLOOMBERG')]",
 				"[concat(variables('factoryId'), '/datasets/DS_ADLS_BRAZIL_SQL_PARQUET_SINK')]",
+				"[concat(variables('factoryId'), '/linkedServices/LS_SNOWFLAKE_VBBLOOMBERG')]",
 				"[concat(variables('factoryId'), '/linkedServices/LS_AZURE_BLOB_SNOWFLAKE_STAGING')]"
 			]
 		},

@@ -1125,35 +1125,6 @@
 								"value": "@equals(\n    activity('Lookup_Snowflake_Load_Status').output.firstRow.INITIAL_LOAD_COMPLETED,\n    false\n)",
 								"type": "Expression"
 							},
-							"ifFalseActivities": [
-								{
-									"name": "Script_Read_Snowflake_CDC",
-									"type": "Script",
-									"dependsOn": [],
-									"policy": {
-										"timeout": "0.12:00:00",
-										"retry": 0,
-										"retryIntervalInSeconds": 30,
-										"secureOutput": false,
-										"secureInput": false
-									},
-									"userProperties": [],
-									"linkedServiceName": {
-										"referenceName": "LS_SNOWFLAKE_VBBLOOMBERG",
-										"type": "LinkedServiceReference"
-									},
-									"typeProperties": {
-										"scripts": [
-											{
-												"type": "Query",
-												"text": "ASDA"
-											}
-										],
-										"scriptBlockExecutionTimeout": "02:00:00",
-										"treatDecimalAsString": false
-									}
-								}
-							],
 							"ifTrueActivities": [
 								{
 									"name": "Copy_Snowflake_To_Landing",
