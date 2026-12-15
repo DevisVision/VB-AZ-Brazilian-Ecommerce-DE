@@ -265,7 +265,7 @@
 							]
 						},
 						{
-							"name": "SP_END_LOG_SUCCESS_copy1",
+							"name": "SP_END_LOG_SUCCESS_CDC",
 							"type": "SqlServerStoredProcedure",
 							"dependsOn": [
 								{
@@ -344,7 +344,7 @@
 							}
 						},
 						{
-							"name": "SP_END_LOG_FAILURE_copy1",
+							"name": "SP_END_LOG_FAILURE_CDC",
 							"type": "SqlServerStoredProcedure",
 							"dependsOn": [
 								{
