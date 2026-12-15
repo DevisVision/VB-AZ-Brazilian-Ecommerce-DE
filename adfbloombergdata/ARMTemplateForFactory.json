@@ -1187,6 +1187,95 @@
 								"value": "@equals(\n    activity('Lookup_Snowflake_Load_Status').output.firstRow.INITIAL_LOAD_COMPLETED,\n    false\n)",
 								"type": "Expression"
 							},
+							"ifFalseActivities": [
+								{
+									"name": "Copy_Snowflake_CDC_To_Landing",
+									"type": "Copy",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "SnowflakeV2Source",
+											"query": {
+												"value": "@concat(\n    'SELECT * FROM VBBLOOMBERG_DB.SOURCE_SCHEMA.',\n    activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name,\n    '_CDC_STG WHERE DELIVERED_FLAG = FALSE'\n)",
+												"type": "Expression"
+											},
+											"exportSettings": {
+												"type": "SnowflakeExportCopyCommand"
+											}
+										},
+										"sink": {
+											"type": "ParquetSink",
+											"storeSettings": {
+												"type": "AzureBlobFSWriteSettings",
+												"copyBehavior": "FlattenHierarchy"
+											},
+											"formatSettings": {
+												"type": "ParquetWriteSettings"
+											}
+										},
+										"enableStaging": true,
+										"stagingSettings": {
+											"linkedServiceName": {
+												"referenceName": "LS_AZURE_BLOB_SNOWFLAKE_STAGING",
+												"type": "LinkedServiceReference"
+											},
+											"path": "landing/staging/snowflake"
+										},
+										"translator": {
+											"type": "TabularTranslator",
+											"typeConversion": true,
+											"typeConversionSettings": {
+												"allowDataTruncation": true,
+												"treatBooleanAsNumber": false
+											}
+										}
+									},
+									"inputs": [
+										{
+											"referenceName": "DS_SNOWFLAKE_VBBLOOMBERG_SOURCE",
+											"type": "DatasetReference",
+											"parameters": {
+												"p_schema": {
+													"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_schema",
+													"type": "Expression"
+												},
+												"p_table": {
+													"value": "@concat(\n    activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name,\n    '_CDC_STG'\n)",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "DS_ADLS_BRAZIL_LANDING_PARQUET",
+											"type": "DatasetReference",
+											"parameters": {
+												"p_file_system": {
+													"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_container",
+													"type": "Expression"
+												},
+												"p_directory": {
+													"value": "@concat(\n    activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_path,\n    '/',\n    formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd')\n)",
+													"type": "Expression"
+												},
+												"p_file_name": {
+													"value": "@concat(\n    toLower(activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name),\n    '_Incremental_',\n    formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),\n    '.parquet'\n)",
+													"type": "Expression"
+												}
+											}
+										}
+									]
+								}
+							],
 							"ifTrueActivities": [
 								{
 									"name": "Copy_Snowflake_To_Landing",
@@ -1315,6 +1404,7 @@
 				"[concat(variables('factoryId'), '/datasets/DS_AZSQL_BRAZIL_CONTROL')]",
 				"[concat(variables('factoryId'), '/datasets/DS_SNOWFLAKE_VBBLOOMBERG_SOURCE')]",
 				"[concat(variables('factoryId'), '/linkedServices/LS_AZSQL_BLOOMBERG')]",
+				"[concat(variables('factoryId'), '/datasets/DS_ADLS_BRAZIL_LANDING_PARQUET')]",
 				"[concat(variables('factoryId'), '/datasets/DS_ADLS_BRAZIL_SQL_PARQUET_SINK')]",
 				"[concat(variables('factoryId'), '/linkedServices/LS_SNOWFLAKE_VBBLOOMBERG')]",
 				"[concat(variables('factoryId'), '/linkedServices/LS_AZURE_BLOB_SNOWFLAKE_STAGING')]"
