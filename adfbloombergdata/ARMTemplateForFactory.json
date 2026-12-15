@@ -2247,7 +2247,7 @@
 						"typeProperties": {
 							"variableName": "Trigger_variable",
 							"value": {
-								"value": "@toUpper(string(pipeline().parameters.Trigger))",
+								"value": "@toUpper(trim(string(pipeline().parameters.Trigger)))",
 								"type": "Expression"
 							}
 						}
