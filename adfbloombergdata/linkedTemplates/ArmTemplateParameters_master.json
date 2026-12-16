@@ -62,6 +62,9 @@
 		"LS_AZURE_BLOB_SNOWFLAKE_STAGING_sasUri": {
 			"value": ""
 		},
+		"LS_DUMMYJSON_API_properties_typeProperties_url": {
+			"value": "https://dummyjson.com"
+		},
 		"LS_ONPREM_SQLSERVER_properties_typeProperties_server": {
 			"value": "."
 		},

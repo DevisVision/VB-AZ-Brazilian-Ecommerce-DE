@@ -83,6 +83,10 @@
 			"type": "secureString",
 			"metadata": "Secure string for 'sasUri' of 'LS_AZURE_BLOB_SNOWFLAKE_STAGING'"
 		},
+		"LS_DUMMYJSON_API_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://dummyjson.com"
+		},
 		"LS_ONPREM_SQLSERVER_properties_typeProperties_server": {
 			"type": "string",
 			"defaultValue": "."
@@ -203,6 +207,9 @@
 					},
 					"LS_AZURE_BLOB_SNOWFLAKE_STAGING_sasUri": {
 						"value": "[parameters('LS_AZURE_BLOB_SNOWFLAKE_STAGING_sasUri')]"
+					},
+					"LS_DUMMYJSON_API_properties_typeProperties_url": {
+						"value": "[parameters('LS_DUMMYJSON_API_properties_typeProperties_url')]"
 					},
 					"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
 						"value": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_database')]"
