@@ -154,6 +154,30 @@
 												}
 											}
 										]
+									},
+									{
+										"value": "REST_API",
+										"activities": [
+											{
+												"name": "EXEC_PL_INGEST_REST_API",
+												"type": "ExecutePipeline",
+												"dependsOn": [],
+												"policy": {
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"pipeline": {
+														"referenceName": "PL_INGEST_REST_API",
+														"type": "PipelineReference"
+													},
+													"waitOnCompletion": true,
+													"parameters": {
+														"p_job_id": "@item().job_id"
+													}
+												}
+											}
+										]
 									}
 								]
 							}
