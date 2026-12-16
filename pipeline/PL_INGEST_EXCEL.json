@@ -88,11 +88,17 @@
 						"type": "DatasetReference",
 						"parameters": {
 							"p_container": {
-								"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_container",
+								"value": "@activity('LKUP_EXCEL_JOB_METADATA').output.firstRow.target_container",
 								"type": "Expression"
 							},
-							"p_folder_path": "@concat(     activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_path,     '/',     formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd') )",
-							"p_file_name": "@concat(     toLower(activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name),     '_',     formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),     '.parquet' )"
+							"p_folder_path": {
+								"value": "@concat(     activity('LKUP_EXCEL_JOB_METADATA').output.firstRow.target_path,     '/',     formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd') )",
+								"type": "Expression"
+							},
+							"p_file_name": {
+								"value": "@concat(     toLower(activity('LKUP_EXCEL_JOB_METADATA').output.firstRow.table_name),     '_',     formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),     '.parquet' )",
+								"type": "Expression"
+							}
 						}
 					}
 				]
@@ -207,7 +213,10 @@
 				"userProperties": [],
 				"typeProperties": {
 					"variableName": "v_run_timestamp",
-					"value": "@convertTimeZone(\n    utcNow(),\n    'UTC',\n    'India Standard Time'\n)"
+					"value": {
+						"value": "@convertTimeZone(\n    utcNow(),\n    'UTC',\n    'India Standard Time'\n)",
+						"type": "Expression"
+					}
 				}
 			}
 		],
