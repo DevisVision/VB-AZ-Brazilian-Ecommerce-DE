@@ -26,6 +26,105 @@
 						"type": "DatasetReference"
 					}
 				}
+			},
+			{
+				"name": "Set_Run_Timestamp_IST",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "LKUP_REST_API_JOB_METADATA",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "v_run_timestamp",
+					"value": "@convertTimeZone(\n    utcNow(),\n    'UTC',\n    'India Standard Time'\n)"
+				}
+			},
+			{
+				"name": "SP_START_LOG",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "Set_Run_Timestamp_IST",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[vb_start_log_entry]",
+					"storedProcedureParameters": {
+						"job_id": {
+							"value": "@pipeline().parameters.p_job_id",
+							"type": "Int32"
+						},
+						"pipeline_id": {
+							"value": "@pipeline().Pipeline",
+							"type": "String"
+						},
+						"pipeline_run_id": {
+							"value": "@pipeline().RunId",
+							"type": "String"
+						},
+						"source_file": {
+							"value": {
+								"value": "@activity('LKUP_REST_API_JOB_METADATA').output.firstRow.input_dataset",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"target_path": {
+							"value": {
+								"value": "@activity('LKUP_REST_API_JOB_METADATA').output.firstRow.target_path",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_AZSQL_BLOOMBERG",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "COPY_BRASIL_API_TO_ADLS_PARQUET",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "SP_START_LOG",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"enableStaging": false
+				}
 			}
 		],
 		"parameters": {
