@@ -141,7 +141,7 @@
 												"userProperties": [],
 												"typeProperties": {
 													"pipeline": {
-														"referenceName": "PL_INGEST_SNOWFLAKE_CDC",
+														"referenceName": "PL_INGEST_SNOWFLAKE",
 														"type": "PipelineReference"
 													},
 													"waitOnCompletion": true,
