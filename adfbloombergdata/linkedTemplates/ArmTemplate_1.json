@@ -4130,6 +4130,33 @@
 														}
 													}
 												]
+											},
+											{
+												"value": "REST_API",
+												"activities": [
+													{
+														"name": "EXEC_PL_INGEST_REST_API",
+														"type": "ExecutePipeline",
+														"dependsOn": [],
+														"policy": {
+															"secureInput": false
+														},
+														"userProperties": [],
+														"typeProperties": {
+															"pipeline": {
+																"referenceName": "PL_INGEST_REST_API",
+																"type": "PipelineReference"
+															},
+															"waitOnCompletion": true,
+															"parameters": {
+																"p_job_id": {
+																	"value": "@item().job_id",
+																	"type": "Expression"
+																}
+															}
+														}
+													}
+												]
 											}
 										]
 									}
@@ -4153,7 +4180,8 @@
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_CSV')]",
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_EXCEL')]",
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SQL')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SNOWFLAKE')]"
+				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SNOWFLAKE')]",
+				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_REST_API')]"
 			]
 		},
 		{
