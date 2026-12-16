@@ -1029,21 +1029,157 @@
 			"properties": {
 				"activities": [
 					{
-						"name": "Wait1",
-						"type": "Wait",
+						"name": "COPY_SNOWFLAKE_PRODUCTS_TO_ADLS_PARQUET",
+						"type": "Copy",
 						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
 						"userProperties": [],
 						"typeProperties": {
-							"waitTimeInSeconds": 1
+							"source": {
+								"type": "SnowflakeV2Source",
+								"exportSettings": {
+									"type": "SnowflakeExportCopyCommand"
+								}
+							},
+							"sink": {
+								"type": "ParquetSink",
+								"storeSettings": {
+									"type": "AzureBlobFSWriteSettings",
+									"copyBehavior": "FlattenHierarchy"
+								},
+								"formatSettings": {
+									"type": "ParquetWriteSettings"
+								}
+							},
+							"enableStaging": true,
+							"stagingSettings": {
+								"linkedServiceName": {
+									"referenceName": "LS_AZURE_BLOB_SNOWFLAKE_STAGING",
+									"type": "LinkedServiceReference"
+								},
+								"path": "landing/staging/snowflake"
+							},
+							"translator": {
+								"type": "TabularTranslator",
+								"typeConversion": true,
+								"typeConversionSettings": {
+									"allowDataTruncation": true,
+									"treatBooleanAsNumber": false
+								}
+							}
+						},
+						"inputs": [
+							{
+								"referenceName": "DS_SNOWFLAKE_INSTACART_PRODUCTS",
+								"type": "DatasetReference",
+								"parameters": {
+									"p_schema_name": {
+										"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_schema",
+										"type": "Expression"
+									},
+									"p_table_name": {
+										"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name",
+										"type": "Expression"
+									}
+								}
+							}
+						],
+						"outputs": [
+							{
+								"referenceName": "DS_ADLS_BRAZIL_SQL_PARQUET_SINK",
+								"type": "DatasetReference",
+								"parameters": {
+									"p_container": {
+										"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_container",
+										"type": "Expression"
+									},
+									"p_folder_path": "@concat(     activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_path,     '/',     formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd') )",
+									"p_file_name": "@concat(     toLower(activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name),     '_',     formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),     '.parquet' )"
+								}
+							}
+						]
+					},
+					{
+						"name": "Lookup_Snowflake_Job_Metadata",
+						"type": "Lookup",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "AzureSqlSource",
+								"sqlReaderQuery": {
+									"value": "@concat(\n    'EXEC dbo.vb_get_job_dtls @job_id = ',\n    string(pipeline().parameters.p_job_id)\n)",
+									"type": "Expression"
+								},
+								"queryTimeout": "02:00:00",
+								"partitionOption": "None"
+							},
+							"dataset": {
+								"referenceName": "DS_AZSQL_BRAZIL_CONTROL",
+								"type": "DatasetReference",
+								"parameters": {}
+							}
+						}
+					},
+					{
+						"name": "Set_Run_Timestamp_IST",
+						"type": "SetVariable",
+						"dependsOn": [
+							{
+								"activity": "Lookup_Snowflake_Job_Metadata",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "v_run_timestamp",
+							"value": {
+								"value": "@convertTimeZone(\n    utcNow(),\n    'UTC',\n    'India Standard Time'\n)",
+								"type": "Expression"
+							}
 						}
 					}
 				],
 				"policy": {
 					"elapsedTimeMetric": {}
 				},
+				"parameters": {
+					"p_job_id": {
+						"type": "int"
+					}
+				},
+				"variables": {
+					"v_run_timestamp": {
+						"type": "String"
+					}
+				},
 				"annotations": []
 			},
-			"dependsOn": []
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/DS_SNOWFLAKE_INSTACART_PRODUCTS')]",
+				"[concat(variables('factoryId'), '/datasets/DS_ADLS_BRAZIL_SQL_PARQUET_SINK')]",
+				"[concat(variables('factoryId'), '/datasets/DS_AZSQL_BRAZIL_CONTROL')]",
+				"[concat(variables('factoryId'), '/linkedServices/LS_AZURE_BLOB_SNOWFLAKE_STAGING')]"
+			]
 		},
 		{
 			"name": "[concat(parameters('factoryName'), '/PL_INGEST_SNOWFLAKE_BAI')]",
