@@ -1007,7 +1007,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/PL_INGEST_SNOWFLAKE')]",
+			"name": "[concat(parameters('factoryName'), '/PL_INGEST_SNOWFLAKE_BAI')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -2782,7 +2782,7 @@
 														"userProperties": [],
 														"typeProperties": {
 															"pipeline": {
-																"referenceName": "PL_INGEST_SNOWFLAKE",
+																"referenceName": "PL_INGEST_SNOWFLAKE_BAI",
 																"type": "PipelineReference"
 															},
 															"waitOnCompletion": true,
@@ -2817,7 +2817,7 @@
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_CSV')]",
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SQL')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SNOWFLAKE')]"
+				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SNOWFLAKE_BAI')]"
 			]
 		},
 		{
