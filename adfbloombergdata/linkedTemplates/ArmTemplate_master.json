@@ -31,13 +31,13 @@
 			"type": "secureString",
 			"metadata": "Secure string for 'password' of 'LS_ONPREM_SQLSERVER'"
 		},
-		"LS_SNOWFLAKE_VBBLOOMBERG_password": {
-			"type": "secureString",
-			"metadata": "Secure string for 'password' of 'LS_SNOWFLAKE_VBBLOOMBERG'"
-		},
 		"LS_SNOWFLAKE_INSTACART_password": {
 			"type": "secureString",
 			"metadata": "Secure string for 'password' of 'LS_SNOWFLAKE_INSTACART'"
+		},
+		"LS_SNOWFLAKE_VBBLOOMBERG_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'LS_SNOWFLAKE_VBBLOOMBERG'"
 		},
 		"AzureBlobStorage1_sasUri": {
 			"type": "secureString",
@@ -95,6 +95,18 @@
 			"type": "string",
 			"defaultValue": "vb-admin"
 		},
+		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "VB_INSTACART_DB"
+		},
+		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_role": {
+			"type": "string",
+			"defaultValue": "ACCOUNTADMIN"
+		},
+		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_host": {
+			"type": "string",
+			"defaultValue": "MRUZZKQ-MF59567.snowflakecomputing.com"
+		},
 		"LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_database": {
 			"type": "string",
 			"defaultValue": "VBBLOOMBERG_DB"
@@ -110,18 +122,6 @@
 		"vbbloombergSHIR_properties_typeProperties_linkedInfo_resourceId": {
 			"type": "string",
 			"defaultValue": "/subscriptions/ebf9de76-97ab-4029-b09a-0e5b73edc314/resourceGroups/rg-vb-az-ecommerce-dev/providers/Microsoft.DataFactory/factories/adfvbecommercedev/integrationruntimes/SHIR-ECOMMERCE-ONPREM"
-		},
-		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
-			"type": "string",
-			"defaultValue": "VB_INSTACART_DB"
-		},
-		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_role": {
-			"type": "string",
-			"defaultValue": "ACCOUNTADMIN"
-		},
-		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_host": {
-			"type": "string",
-			"defaultValue": "MRUZZKQ-MF59567.snowflakecomputing.com"
 		},
 		"containerUri": {
 			"type": "string",
@@ -165,11 +165,11 @@
 					"LS_AZSQL_BLOOMBERG_password": {
 						"value": "[parameters('LS_AZSQL_BLOOMBERG_password')]"
 					},
-					"LS_SNOWFLAKE_VBBLOOMBERG_password": {
-						"value": "[parameters('LS_SNOWFLAKE_VBBLOOMBERG_password')]"
-					},
 					"LS_SNOWFLAKE_INSTACART_password": {
 						"value": "[parameters('LS_SNOWFLAKE_INSTACART_password')]"
+					},
+					"LS_SNOWFLAKE_VBBLOOMBERG_password": {
+						"value": "[parameters('LS_SNOWFLAKE_VBBLOOMBERG_password')]"
 					},
 					"AzureBlobStorage1_sasUri": {
 						"value": "[parameters('AzureBlobStorage1_sasUri')]"
@@ -204,6 +204,15 @@
 					"LS_AZURE_BLOB_SNOWFLAKE_STAGING_sasUri": {
 						"value": "[parameters('LS_AZURE_BLOB_SNOWFLAKE_STAGING_sasUri')]"
 					},
+					"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
+						"value": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_database')]"
+					},
+					"LS_SNOWFLAKE_INSTACART_properties_typeProperties_role": {
+						"value": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_role')]"
+					},
+					"LS_SNOWFLAKE_INSTACART_properties_typeProperties_host": {
+						"value": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_host')]"
+					},
 					"LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_database": {
 						"value": "[parameters('LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_database')]"
 					},
@@ -215,15 +224,6 @@
 					},
 					"vbbloombergSHIR_properties_typeProperties_linkedInfo_resourceId": {
 						"value": "[parameters('vbbloombergSHIR_properties_typeProperties_linkedInfo_resourceId')]"
-					},
-					"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
-						"value": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_database')]"
-					},
-					"LS_SNOWFLAKE_INSTACART_properties_typeProperties_role": {
-						"value": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_role')]"
-					},
-					"LS_SNOWFLAKE_INSTACART_properties_typeProperties_host": {
-						"value": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_host')]"
 					}
 				}
 			},

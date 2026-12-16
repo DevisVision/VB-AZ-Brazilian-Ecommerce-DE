@@ -31,13 +31,13 @@
 			"type": "secureString",
 			"metadata": "Secure string for 'password' of 'LS_ONPREM_SQLSERVER'"
 		},
-		"LS_SNOWFLAKE_VBBLOOMBERG_password": {
-			"type": "secureString",
-			"metadata": "Secure string for 'password' of 'LS_SNOWFLAKE_VBBLOOMBERG'"
-		},
 		"LS_SNOWFLAKE_INSTACART_password": {
 			"type": "secureString",
 			"metadata": "Secure string for 'password' of 'LS_SNOWFLAKE_INSTACART'"
+		},
+		"LS_SNOWFLAKE_VBBLOOMBERG_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'LS_SNOWFLAKE_VBBLOOMBERG'"
 		},
 		"AzureBlobStorage1_sasUri": {
 			"type": "secureString",
@@ -95,6 +95,18 @@
 			"type": "string",
 			"defaultValue": "vb-admin"
 		},
+		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "VB_INSTACART_DB"
+		},
+		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_role": {
+			"type": "string",
+			"defaultValue": "ACCOUNTADMIN"
+		},
+		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_host": {
+			"type": "string",
+			"defaultValue": "MRUZZKQ-MF59567.snowflakecomputing.com"
+		},
 		"LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_database": {
 			"type": "string",
 			"defaultValue": "VBBLOOMBERG_DB"
@@ -110,18 +122,6 @@
 		"vbbloombergSHIR_properties_typeProperties_linkedInfo_resourceId": {
 			"type": "string",
 			"defaultValue": "/subscriptions/ebf9de76-97ab-4029-b09a-0e5b73edc314/resourceGroups/rg-vb-az-ecommerce-dev/providers/Microsoft.DataFactory/factories/adfvbecommercedev/integrationruntimes/SHIR-ECOMMERCE-ONPREM"
-		},
-		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
-			"type": "string",
-			"defaultValue": "VB_INSTACART_DB"
-		},
-		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_role": {
-			"type": "string",
-			"defaultValue": "ACCOUNTADMIN"
-		},
-		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_host": {
-			"type": "string",
-			"defaultValue": "MRUZZKQ-MF59567.snowflakecomputing.com"
 		}
 	},
 	"variables": {
@@ -3293,6 +3293,41 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/DS_SNOWFLAKE_INSTACART_PRODUCTS')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "LS_SNOWFLAKE_INSTACART",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"p_schema_name": {
+						"type": "string"
+					},
+					"p_table_name": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "SnowflakeV2Table",
+				"schema": [],
+				"typeProperties": {
+					"schema": {
+						"value": "@dataset().p_schema_name",
+						"type": "Expression"
+					},
+					"table": {
+						"value": "@dataset().p_table_name",
+						"type": "Expression"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/LS_SNOWFLAKE_INSTACART')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/DS_SNOWFLAKE_VBBLOOMBERG_SOURCE')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
@@ -3515,6 +3550,31 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/LS_SNOWFLAKE_INSTACART')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "SnowflakeV2",
+				"typeProperties": {
+					"authenticationType": "Basic",
+					"accountIdentifier": "MF59567",
+					"user": "bpvnair",
+					"database": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_database')]",
+					"warehouse": "VB_INSTACART_WH",
+					"role": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_role')]",
+					"host": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_host')]",
+					"password": {
+						"type": "SecureString",
+						"value": "[parameters('LS_SNOWFLAKE_INSTACART_password')]"
+					},
+					"useUtcTimestamps": false
+				},
+				"version": "1.1"
+			},
+			"dependsOn": []
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/LS_SNOWFLAKE_VBBLOOMBERG')]",
 			"type": "Microsoft.DataFactory/factories/linkedServices",
 			"apiVersion": "2018-06-01",
@@ -3552,31 +3612,6 @@
 						"authorizationType": "Rbac"
 					}
 				}
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/LS_SNOWFLAKE_INSTACART')]",
-			"type": "Microsoft.DataFactory/factories/linkedServices",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"annotations": [],
-				"type": "SnowflakeV2",
-				"typeProperties": {
-					"authenticationType": "Basic",
-					"accountIdentifier": "MF59567",
-					"user": "bpvnair",
-					"database": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_database')]",
-					"warehouse": "VB_INSTACART_WH",
-					"role": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_role')]",
-					"host": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_host')]",
-					"password": {
-						"type": "SecureString",
-						"value": "[parameters('LS_SNOWFLAKE_INSTACART_password')]"
-					},
-					"useUtcTimestamps": false
-				},
-				"version": "1.1"
 			},
 			"dependsOn": []
 		}

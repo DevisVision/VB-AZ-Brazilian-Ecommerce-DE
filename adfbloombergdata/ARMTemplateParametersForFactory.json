@@ -23,10 +23,10 @@
 		"LS_ONPREM_SQLSERVER_password": {
 			"value": ""
 		},
-		"LS_SNOWFLAKE_VBBLOOMBERG_password": {
+		"LS_SNOWFLAKE_INSTACART_password": {
 			"value": ""
 		},
-		"LS_SNOWFLAKE_INSTACART_password": {
+		"LS_SNOWFLAKE_VBBLOOMBERG_password": {
 			"value": ""
 		},
 		"AzureBlobStorage1_sasUri": {
@@ -71,6 +71,15 @@
 		"LS_ONPREM_SQLSERVER_properties_typeProperties_userName": {
 			"value": "vb-admin"
 		},
+		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
+			"value": "VB_INSTACART_DB"
+		},
+		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_role": {
+			"value": "ACCOUNTADMIN"
+		},
+		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_host": {
+			"value": "MRUZZKQ-MF59567.snowflakecomputing.com"
+		},
 		"LS_SNOWFLAKE_VBBLOOMBERG_properties_typeProperties_database": {
 			"value": "VBBLOOMBERG_DB"
 		},
@@ -82,15 +91,6 @@
 		},
 		"vbbloombergSHIR_properties_typeProperties_linkedInfo_resourceId": {
 			"value": "/subscriptions/ebf9de76-97ab-4029-b09a-0e5b73edc314/resourceGroups/rg-vb-az-ecommerce-dev/providers/Microsoft.DataFactory/factories/adfvbecommercedev/integrationruntimes/SHIR-ECOMMERCE-ONPREM"
-		},
-		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
-			"value": "VB_INSTACART_DB"
-		},
-		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_role": {
-			"value": "ACCOUNTADMIN"
-		},
-		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_host": {
-			"value": "MRUZZKQ-MF59567.snowflakecomputing.com"
 		}
 	}
 }
