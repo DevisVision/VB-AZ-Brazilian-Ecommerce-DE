@@ -381,6 +381,137 @@
 						}
 					}
 				]
+			},
+			{
+				"name": "SP_END_LOG_SUCCESS",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "COPY_DUMMYJSON_API_TO_ADLS_PARQUET",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[vb_end_log_entry]",
+					"storedProcedureParameters": {
+						"error_dtls": {
+							"value": null,
+							"type": "String"
+						},
+						"job_id": {
+							"value": "@pipeline().parameters.p_job_id",
+							"type": "Int32"
+						},
+						"job_status": {
+							"value": "SUCCESS",
+							"type": "String"
+						},
+						"pipeline_run_id": {
+							"value": "@pipeline().RunId",
+							"type": "String"
+						},
+						"records_read": {
+							"value": "@activity('COPY_DUMMYJSON_API_TO_ADLS_PARQUET').output.rowsRead",
+							"type": "Int64"
+						},
+						"records_written": {
+							"value": "@activity('COPY_DUMMYJSON_API_TO_ADLS_PARQUET').output.rowsCopied",
+							"type": "Int64"
+						},
+						"source_file": {
+							"value": "@activity('LKUP_REST_API_JOB_METADATA').output.firstRow.job_name",
+							"type": "String"
+						},
+						"target_path": {
+							"value": {
+								"value": "@activity('LKUP_REST_API_JOB_METADATA').output.firstRow.target_path",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_AZSQL_BLOOMBERG",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "SP_END_LOG_FAILURE",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "COPY_DUMMYJSON_API_TO_ADLS_PARQUET",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[vb_end_log_entry]",
+					"storedProcedureParameters": {
+						"error_dtls": {
+							"value": "@activity('COPY_DUMMYJSON_API_TO_ADLS_PARQUET').error.message",
+							"type": "String"
+						},
+						"job_id": {
+							"value": {
+								"value": "@pipeline().parameters.p_job_id",
+								"type": "Expression"
+							},
+							"type": "Int32"
+						},
+						"job_status": {
+							"value": "FAILED",
+							"type": "String"
+						},
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"records_read": {
+							"value": "0",
+							"type": "Int64"
+						},
+						"records_written": {
+							"value": "0",
+							"type": "Int64"
+						},
+						"source_file": {
+							"value": "@activity('LKUP_REST_API_JOB_METADATA').output.firstRow.job_name",
+							"type": "String"
+						},
+						"target_path": {
+							"value": "@activity('LKUP_REST_API_JOB_METADATA').output.firstRow.target_path",
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_AZSQL_BLOOMBERG",
+					"type": "LinkedServiceReference"
+				}
 			}
 		],
 		"parameters": {
