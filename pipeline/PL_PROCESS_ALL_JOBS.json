@@ -128,7 +128,7 @@
 												"userProperties": [],
 												"typeProperties": {
 													"pipeline": {
-														"referenceName": "PL_INGEST_SNOWFLAKE",
+														"referenceName": "PL_INGEST_SNOWFLAKE_BAI",
 														"type": "PipelineReference"
 													},
 													"waitOnCompletion": true,
