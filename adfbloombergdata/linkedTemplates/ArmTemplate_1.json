@@ -1074,14 +1074,7 @@
 									"type": "ParquetWriteSettings"
 								}
 							},
-							"enableStaging": true,
-							"stagingSettings": {
-								"linkedServiceName": {
-									"referenceName": "LS_AZURE_BLOB_SNOWFLAKE_STAGING",
-									"type": "LinkedServiceReference"
-								},
-								"path": "landing/staging/snowflake"
-							},
+							"enableStaging": false,
 							"translator": {
 								"type": "TabularTranslator",
 								"typeConversion": true,

@@ -1067,14 +1067,7 @@
 									"type": "ParquetWriteSettings"
 								}
 							},
-							"enableStaging": true,
-							"stagingSettings": {
-								"linkedServiceName": {
-									"referenceName": "LS_AZURE_BLOB_SNOWFLAKE_STAGING",
-									"type": "LinkedServiceReference"
-								},
-								"path": "landing/staging/snowflake"
-							},
+							"enableStaging": false,
 							"translator": {
 								"type": "TabularTranslator",
 								"typeConversion": true,
@@ -1421,8 +1414,7 @@
 				"[concat(variables('factoryId'), '/datasets/DS_ADLS_INSTACART_EXCEL')]",
 				"[concat(variables('factoryId'), '/datasets/DS_ADLS_BRAZIL_SQL_PARQUET_SINK')]",
 				"[concat(variables('factoryId'), '/datasets/DS_AZSQL_BRAZIL_CONTROL')]",
-				"[concat(variables('factoryId'), '/linkedServices/LS_AZSQL_BLOOMBERG')]",
-				"[concat(variables('factoryId'), '/linkedServices/LS_AZURE_BLOB_SNOWFLAKE_STAGING')]"
+				"[concat(variables('factoryId'), '/linkedServices/LS_AZSQL_BLOOMBERG')]"
 			]
 		},
 		{
