@@ -3600,7 +3600,7 @@
 														"userProperties": [],
 														"typeProperties": {
 															"pipeline": {
-																"referenceName": "PL_INGEST_SNOWFLAKE_CDC",
+																"referenceName": "PL_INGEST_SNOWFLAKE",
 																"type": "PipelineReference"
 															},
 															"waitOnCompletion": true,
@@ -3636,7 +3636,7 @@
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_CSV')]",
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_EXCEL')]",
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SQL')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SNOWFLAKE_CDC')]"
+				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SNOWFLAKE')]"
 			]
 		},
 		{
