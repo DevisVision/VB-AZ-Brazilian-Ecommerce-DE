@@ -5,7 +5,14 @@
 			{
 				"name": "COPY_SNOWFLAKE_PRODUCTS_TO_ADLS_PARQUET",
 				"type": "Copy",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "Set_Run_Timestamp_IST",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
 					"timeout": "0.12:00:00",
 					"retry": 0,
@@ -24,7 +31,8 @@
 					"sink": {
 						"type": "ParquetSink",
 						"storeSettings": {
-							"type": "AzureBlobFSWriteSettings"
+							"type": "AzureBlobFSWriteSettings",
+							"copyBehavior": "FlattenHierarchy"
 						},
 						"formatSettings": {
 							"type": "ParquetWriteSettings"
@@ -43,7 +51,17 @@
 				"inputs": [
 					{
 						"referenceName": "DS_SNOWFLAKE_INSTACART_PRODUCTS",
-						"type": "DatasetReference"
+						"type": "DatasetReference",
+						"parameters": {
+							"p_schema_name": {
+								"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_schema",
+								"type": "Expression"
+							},
+							"p_table_name": {
+								"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name",
+								"type": "Expression"
+							}
+						}
 					}
 				],
 				"outputs": [
@@ -51,7 +69,12 @@
 						"referenceName": "DS_ADLS_BRAZIL_SQL_PARQUET_SINK",
 						"type": "DatasetReference",
 						"parameters": {
-							"p_container": "landing"
+							"p_container": {
+								"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_container",
+								"type": "Expression"
+							},
+							"p_folder_path": "@concat(     activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_path,     '/',     formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd') )",
+							"p_file_name": "@concat(     toLower(activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name),     '_',     formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),     '.parquet' )"
 						}
 					}
 				]
@@ -85,7 +108,7 @@
 				}
 			},
 			{
-				"name": "Set variable1",
+				"name": "Set_Run_Timestamp_IST",
 				"type": "SetVariable",
 				"dependsOn": [
 					{
