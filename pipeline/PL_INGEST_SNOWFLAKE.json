@@ -7,7 +7,7 @@
 				"type": "Copy",
 				"dependsOn": [
 					{
-						"activity": "Set_Run_Timestamp_IST",
+						"activity": "SP_START_LOG",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -136,6 +136,177 @@
 						"value": "@convertTimeZone(\n    utcNow(),\n    'UTC',\n    'India Standard Time'\n)",
 						"type": "Expression"
 					}
+				}
+			},
+			{
+				"name": "SP_START_LOG",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "Set_Run_Timestamp_IST",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[vb_start_log_entry]",
+					"storedProcedureParameters": {
+						"job_id": {
+							"value": "@pipeline().parameters.p_job_id",
+							"type": "Int32"
+						},
+						"pipeline_id": {
+							"value": "@pipeline().Pipeline",
+							"type": "String"
+						},
+						"pipeline_run_id": {
+							"value": "@pipeline().RunId",
+							"type": "String"
+						},
+						"source_file": {
+							"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name",
+							"type": "String"
+						},
+						"target_path": {
+							"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_path",
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_AZSQL_BLOOMBERG",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "SP_END_LOG_SUCCESS",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "COPY_SNOWFLAKE_PRODUCTS_TO_ADLS_PARQUET",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[vb_end_log_entry]",
+					"storedProcedureParameters": {
+						"error_dtls": {
+							"value": null,
+							"type": "String"
+						},
+						"job_id": {
+							"value": "@pipeline().parameters.p_job_id",
+							"type": "Int32"
+						},
+						"job_status": {
+							"value": "SUCCESS",
+							"type": "String"
+						},
+						"pipeline_run_id": {
+							"value": "@pipeline().RunId",
+							"type": "String"
+						},
+						"records_read": {
+							"value": "@activity('COPY_SNOWFLAKE_PRODUCTS_TO_ADLS_PARQUET').output.rowsRead",
+							"type": "Int64"
+						},
+						"records_written": {
+							"value": "@activity('COPY_SNOWFLAKE_PRODUCTS_TO_ADLS_PARQUET').output.rowsCopied",
+							"type": "Int64"
+						},
+						"source_file": {
+							"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name",
+							"type": "String"
+						},
+						"target_path": {
+							"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_path",
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_AZSQL_BLOOMBERG",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "SP_END_LOG_FAILURE",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "COPY_SNOWFLAKE_PRODUCTS_TO_ADLS_PARQUET",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[vb_end_log_entry]",
+					"storedProcedureParameters": {
+						"error_dtls": {
+							"value": "@activity('COPY_SNOWFLAKE_PRODUCTS_TO_ADLS_PARQUET').error.message",
+							"type": "String"
+						},
+						"job_id": {
+							"value": "@pipeline().parameters.p_job_id",
+							"type": "Int32"
+						},
+						"job_status": {
+							"value": "FAILURE",
+							"type": "String"
+						},
+						"pipeline_run_id": {
+							"value": "@pipeline().RunId",
+							"type": "String"
+						},
+						"records_read": {
+							"value": "0",
+							"type": "Int64"
+						},
+						"records_written": {
+							"value": "0",
+							"type": "Int64"
+						},
+						"source_file": {
+							"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.table_name",
+							"type": "String"
+						},
+						"target_path": {
+							"value": "@activity('Lookup_Snowflake_Job_Metadata').output.firstRow.target_path",
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_AZSQL_BLOOMBERG",
+					"type": "LinkedServiceReference"
 				}
 			}
 		],
