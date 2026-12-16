@@ -84,7 +84,7 @@
 						},
 						"source_file": {
 							"value": {
-								"value": "@activity('LKUP_REST_API_JOB_METADATA').output.firstRow.input_dataset",
+								"value": "@activity('LKUP_REST_API_JOB_METADATA').output.firstRow.job_name",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -104,7 +104,7 @@
 				}
 			},
 			{
-				"name": "COPY_BRASIL_API_TO_ADLS_PARQUET",
+				"name": "COPY_DUMMYJSON_API_TO_ADLS_PARQUET",
 				"type": "Copy",
 				"dependsOn": [
 					{
@@ -123,8 +123,328 @@
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"enableStaging": false
-				}
+					"source": {
+						"type": "RestSource",
+						"httpRequestTimeout": "00:01:40",
+						"requestInterval": "00.00:00:00.010",
+						"requestMethod": "GET",
+						"paginationRules": {
+							"supportRFC5988": "true"
+						}
+					},
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings",
+							"copyBehavior": "FlattenHierarchy"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false,
+					"translator": {
+						"type": "TabularTranslator",
+						"mappings": [
+							{
+								"source": {
+									"path": "$['products'][0]['id']"
+								},
+								"sink": {
+									"name": "id"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['title']"
+								},
+								"sink": {
+									"name": "title"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['description']"
+								},
+								"sink": {
+									"name": "description"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['category']"
+								},
+								"sink": {
+									"name": "category"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['price']"
+								},
+								"sink": {
+									"name": "price"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['discountPercentage']"
+								},
+								"sink": {
+									"name": "discountPercentage"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['rating']"
+								},
+								"sink": {
+									"name": "products'][0]['rating"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['stock']"
+								},
+								"sink": {
+									"name": "stock"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['tags'][0]"
+								},
+								"sink": {
+									"name": "products'][0]['tags']["
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['sku']"
+								},
+								"sink": {
+									"name": "sku"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['weight']"
+								},
+								"sink": {
+									"name": "weight"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['dimensions']['width']"
+								},
+								"sink": {
+									"name": "width"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['dimensions']['height']"
+								},
+								"sink": {
+									"name": "height"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['dimensions']['depth']"
+								},
+								"sink": {
+									"name": "depth"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['warrantyInformation']"
+								},
+								"sink": {
+									"name": "warrantyInformation"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['shippingInformation']"
+								},
+								"sink": {
+									"name": "shippingInformation"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['availabilityStatus']"
+								},
+								"sink": {
+									"name": "availabilityStatus"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['reviews'][0]['rating']"
+								},
+								"sink": {
+									"name": "products'][0]['reviews'][0]['rating"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['reviews'][0]['comment']"
+								},
+								"sink": {
+									"name": "comment"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['reviews'][0]['date']"
+								},
+								"sink": {
+									"name": "date"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['reviews'][0]['reviewerName']"
+								},
+								"sink": {
+									"name": "reviewerName"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['reviews'][0]['reviewerEmail']"
+								},
+								"sink": {
+									"name": "reviewerEmail"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['returnPolicy']"
+								},
+								"sink": {
+									"name": "returnPolicy"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['minimumOrderQuantity']"
+								},
+								"sink": {
+									"name": "minimumOrderQuantity"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['meta']['createdAt']"
+								},
+								"sink": {
+									"name": "createdAt"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['meta']['updatedAt']"
+								},
+								"sink": {
+									"name": "updatedAt"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['meta']['barcode']"
+								},
+								"sink": {
+									"name": "barcode"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['meta']['qrCode']"
+								},
+								"sink": {
+									"name": "qrCode"
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['images'][0]"
+								},
+								"sink": {
+									"name": "products'][0]['images']["
+								}
+							},
+							{
+								"source": {
+									"path": "$['products'][0]['thumbnail']"
+								},
+								"sink": {
+									"name": "thumbnail"
+								}
+							},
+							{
+								"source": {
+									"path": "$['total']"
+								},
+								"sink": {
+									"name": "total"
+								}
+							},
+							{
+								"source": {
+									"path": "$['skip']"
+								},
+								"sink": {
+									"name": "skip"
+								}
+							},
+							{
+								"source": {
+									"path": "$['limit']"
+								},
+								"sink": {
+									"name": "limit"
+								}
+							}
+						]
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "DS_DUMMYJSON_REST_API",
+						"type": "DatasetReference",
+						"parameters": {
+							"p_relative_url": {
+								"value": "@activity('LKUP_REST_API_JOB_METADATA').output.firstRow.api_relative_url",
+								"type": "Expression"
+							}
+						}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "DS_ADLS_SNOWFLAKE_PARQUET_SINK",
+						"type": "DatasetReference",
+						"parameters": {
+							"p_container": {
+								"value": "@activity('LKUP_REST_API_JOB_METADATA').output.firstRow.target_container",
+								"type": "Expression"
+							},
+							"p_folder_path": {
+								"value": "@concat(activity('LKUP_REST_API_JOB_METADATA').output.firstRow.target_path,'/',formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd'))",
+								"type": "Expression"
+							},
+							"p_file_name": {
+								"value": "@concat('dummyjson_groceries_',formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),'.parquet')",
+								"type": "Expression"
+							}
+						}
+					}
+				]
 			}
 		],
 		"parameters": {
