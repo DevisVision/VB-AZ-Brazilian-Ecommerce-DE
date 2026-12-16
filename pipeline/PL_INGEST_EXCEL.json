@@ -96,7 +96,7 @@
 								"type": "Expression"
 							},
 							"p_file_name": {
-								"value": "@concat(     toLower(activity('LKUP_EXCEL_JOB_METADATA').output.firstRow.table_name),     '_',     formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),     '.parquet' )",
+								"value": "@concat(\n    substring(\n        activity('LKUP_EXCEL_JOB_METADATA').output.firstRow.file_name,\n        0,\n        lastIndexOf(\n            activity('LKUP_EXCEL_JOB_METADATA').output.firstRow.file_name,\n            '.'\n        )\n    ),\n    '_',\n    formatDateTime(\n        variables('v_run_timestamp'),\n        'yyyyMMddHHmmss'\n    ),\n    '.parquet'\n)",
 								"type": "Expression"
 							}
 						}
@@ -335,7 +335,7 @@
 							"type": "Int32"
 						},
 						"job_status": {
-							"value": "FAILURE",
+							"value": "FAILED",
 							"type": "String"
 						},
 						"pipeline_run_id": {
