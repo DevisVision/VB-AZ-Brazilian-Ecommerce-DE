@@ -371,11 +371,11 @@
 								"type": "Expression"
 							},
 							"p_folder_path": {
-								"value": "@concat(activity('LKUP_REST_API_JOB_METADATA').output.firstRow.target_path,'/',formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd'))",
+								"value": "@concat(\n    activity('LKUP_REST_API_JOB_METADATA').output.firstRow.target_path,\n    '/',\n    formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd')\n)",
 								"type": "Expression"
 							},
 							"p_file_name": {
-								"value": "@concat('dummyjson_groceries_',formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),'.parquet')",
+								"value": "@concat(\n    'dummyjson_groceries_',\n    formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),\n    '.parquet'\n)",
 								"type": "Expression"
 							}
 						}
