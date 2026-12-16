@@ -1,5 +1,5 @@
 {
-	"name": "PL_INGEST_SNOWFLAKE_BAI",
+	"name": "PL_INGEST_SNOWFLAKE_CDC",
 	"properties": {
 		"activities": [
 			{
