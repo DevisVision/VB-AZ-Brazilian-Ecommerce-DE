@@ -88,20 +88,6 @@
 										]
 									},
 									{
-										"value": "JSON",
-										"activities": [
-											{
-												"name": "Wait2",
-												"type": "Wait",
-												"dependsOn": [],
-												"userProperties": [],
-												"typeProperties": {
-													"waitTimeInSeconds": 1
-												}
-											}
-										]
-									},
-									{
 										"value": "SQL",
 										"activities": [
 											{
