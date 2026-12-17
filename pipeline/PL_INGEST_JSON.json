@@ -1,6 +1,60 @@
 {
 	"name": "PL_INGEST_JSON",
 	"properties": {
+		"activities": [
+			{
+				"name": "LKUP_JSON_JOB_METADATA",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": "@concat(\n    'EXEC dbo.vb_get_job_dtls @job_id = ',\n    string(pipeline().parameters.p_job_id)\n)",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "DS_AZSQL_BRAZIL_CONTROL",
+						"type": "DatasetReference"
+					}
+				}
+			},
+			{
+				"name": "SET_RUN_TIMESTAMP_IST",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "LKUP_JSON_JOB_METADATA",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": []
+			}
+		],
+		"parameters": {
+			"p_job_id": {
+				"type": "int"
+			}
+		},
+		"variables": {
+			"v_run_timestamp": {
+				"type": "String"
+			}
+		},
 		"annotations": []
 	}
 }
