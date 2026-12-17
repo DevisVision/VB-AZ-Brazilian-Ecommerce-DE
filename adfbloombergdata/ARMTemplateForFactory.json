@@ -4902,20 +4902,6 @@
 												]
 											},
 											{
-												"value": "JSON",
-												"activities": [
-													{
-														"name": "Wait2",
-														"type": "Wait",
-														"dependsOn": [],
-														"userProperties": [],
-														"typeProperties": {
-															"waitTimeInSeconds": 1
-														}
-													}
-												]
-											},
-											{
 												"value": "SQL",
 												"activities": [
 													{
@@ -5022,6 +5008,33 @@
 														}
 													}
 												]
+											},
+											{
+												"value": "JSON",
+												"activities": [
+													{
+														"name": "EXEC_PL_INGEST_JSON",
+														"type": "ExecutePipeline",
+														"dependsOn": [],
+														"policy": {
+															"secureInput": false
+														},
+														"userProperties": [],
+														"typeProperties": {
+															"pipeline": {
+																"referenceName": "PL_INGEST_JSON",
+																"type": "PipelineReference"
+															},
+															"waitOnCompletion": true,
+															"parameters": {
+																"p_job_id": {
+																	"value": "@item().job_id",
+																	"type": "Expression"
+																}
+															}
+														}
+													}
+												]
 											}
 										]
 									}
@@ -5047,7 +5060,8 @@
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SQL')]",
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SNOWFLAKE')]",
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_REST_API')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SFTP')]"
+				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SFTP')]",
+				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_JSON')]"
 			]
 		},
 		{
