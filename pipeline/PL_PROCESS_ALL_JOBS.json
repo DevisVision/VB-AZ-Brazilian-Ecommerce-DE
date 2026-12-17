@@ -173,8 +173,28 @@
 													},
 													"waitOnCompletion": true,
 													"parameters": {
-														"p_job_id": "@item().job_id"
+														"p_job_id": {
+															"value": "@item().job_id",
+															"type": "Expression"
+														}
 													}
+												}
+											}
+										]
+									},
+									{
+										"value": "SFTP",
+										"activities": [
+											{
+												"name": "Execute Pipeline1",
+												"type": "ExecutePipeline",
+												"dependsOn": [],
+												"policy": {
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"waitOnCompletion": true
 												}
 											}
 										]
