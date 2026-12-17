@@ -55,7 +55,7 @@
 				}
 			},
 			{
-				"name": "COPY_SFTP_DEPARTMENTS_TO_ADLS_PARQUET",
+				"name": "COPY_JSON_TO_ADLS_PARQUET",
 				"description": "Copy Instacart JSON data to ADLS in Parquet format",
 				"type": "Copy",
 				"dependsOn": [
@@ -112,8 +112,14 @@
 						"referenceName": "DS_SFTP_INSTACART_CSV",
 						"type": "DatasetReference",
 						"parameters": {
-							"p_directory": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.source_path",
-							"p_file_name": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.file_name"
+							"p_directory": {
+								"value": "@activity('LKUP_JSON_JOB_METADATA').output.firstRow.source_path",
+								"type": "Expression"
+							},
+							"p_file_name": {
+								"value": "@activity('LKUP_JSON_JOB_METADATA').output.firstRow.file_name",
+								"type": "Expression"
+							}
 						}
 					}
 				],
@@ -123,15 +129,15 @@
 						"type": "DatasetReference",
 						"parameters": {
 							"p_container": {
-								"value": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.target_container",
+								"value": "@activity('LKUP_JSON_JOB_METADATA').output.firstRow.target_container",
 								"type": "Expression"
 							},
 							"p_folder_path": {
-								"value": "@concat(activity('LKUP_SFTP_JOB_METADATA').output.firstRow.target_path,'/',formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd'))",
+								"value": "@concat(activity('LKUP_JSON_JOB_METADATA').output.firstRow.target_path,'/',formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd'))",
 								"type": "Expression"
 							},
 							"p_file_name": {
-								"value": "@concat(\n    substring(\n        activity('LKUP_SFTP_JOB_METADATA').output.firstRow.file_name,\n        0,\n        lastIndexOf(\n            activity('LKUP_SFTP_JOB_METADATA').output.firstRow.file_name,\n            '.'\n        )\n    ),\n    '_',\n    formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),\n    '.parquet'\n)",
+								"value": "@concat(\n    substring(\n        activity('LKUP_JSON_JOB_METADATA').output.firstRow.file_name,\n        0,\n        lastIndexOf(\n            activity('LKUP_JSON_JOB_METADATA').output.firstRow.file_name,\n            '.'\n        )\n    ),\n    '_',\n    formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),\n    '.parquet'\n)",
 								"type": "Expression"
 							}
 						}
@@ -207,7 +213,7 @@
 				"type": "SqlServerStoredProcedure",
 				"dependsOn": [
 					{
-						"activity": "COPY_SFTP_DEPARTMENTS_TO_ADLS_PARQUET",
+						"activity": "COPY_JSON_TO_ADLS_PARQUET",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -248,28 +254,28 @@
 						},
 						"records_read": {
 							"value": {
-								"value": "@activity('COPY_SFTP_DEPARTMENTS_TO_ADLS_PARQUET').output.rowsRead",
+								"value": "@activity('COPY_JSON_TO_ADLS_PARQUET').output.rowsRead",
 								"type": "Expression"
 							},
 							"type": "Int64"
 						},
 						"records_written": {
 							"value": {
-								"value": "@activity('COPY_SFTP_DEPARTMENTS_TO_ADLS_PARQUET').output.rowsCopied",
+								"value": "@activity('COPY_JSON_TO_ADLS_PARQUET').output.rowsCopied",
 								"type": "Expression"
 							},
 							"type": "Int64"
 						},
 						"source_file": {
 							"value": {
-								"value": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.file_name",
+								"value": "@activity('LKUP_JSON_JOB_METADATA').output.firstRow.file_name",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"target_path": {
 							"value": {
-								"value": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.target_path",
+								"value": "@activity('LKUP_JSON_JOB_METADATA').output.firstRow.target_path",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -286,7 +292,7 @@
 				"type": "SqlServerStoredProcedure",
 				"dependsOn": [
 					{
-						"activity": "COPY_SFTP_DEPARTMENTS_TO_ADLS_PARQUET",
+						"activity": "COPY_JSON_TO_ADLS_PARQUET",
 						"dependencyConditions": [
 							"Failed"
 						]
@@ -305,7 +311,7 @@
 					"storedProcedureParameters": {
 						"error_dtls": {
 							"value": {
-								"value": "@activity('COPY_SFTP_DEPARTMENTS_TO_ADLS_PARQUET').error.message",
+								"value": "@activity('COPY_JSON_TO_ADLS_PARQUET').error.message",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -338,14 +344,14 @@
 						},
 						"source_file": {
 							"value": {
-								"value": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.file_name",
+								"value": "@activity('LKUP_JSON_JOB_METADATA').output.firstRow.file_name",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"target_path": {
 							"value": {
-								"value": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.target_path",
+								"value": "@activity('LKUP_JSON_JOB_METADATA').output.firstRow.target_path",
 								"type": "Expression"
 							},
 							"type": "String"
