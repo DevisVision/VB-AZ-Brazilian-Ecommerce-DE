@@ -121,11 +121,11 @@
 								"type": "Expression"
 							},
 							"p_folder_path": {
-								"value": "@concat(     activity('LKUP_SFTP_JOB_METADATA').output.firstRow.target_path,     '/',     formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd') )",
+								"value": "@concat(activity('LKUP_SFTP_JOB_METADATA').output.firstRow.target_path,'/',formatDateTime(variables('v_run_timestamp'),'yyyy/MM/dd'))",
 								"type": "Expression"
 							},
 							"p_file_name": {
-								"value": "@concat(\n    substring(\n        activity('LKUP_SFTP_JOB_METADATA').output.firstRow.file_name,\n        0,\n        lastIndexOf(\n            activity('LKUP_SFTP_JOB_METADATA').output.firstRow.file_name,\n            '.'\n        )\n    ),\n    '_',\n    formatDateTime(\n        variables('v_run_timestamp'),\n        'yyyyMMddHHmmss'\n    ),\n    '.parquet'\n)",
+								"value": "@concat(\n    substring(\n        activity('LKUP_SFTP_JOB_METADATA').output.firstRow.file_name,\n        0,\n        lastIndexOf(\n            activity('LKUP_SFTP_JOB_METADATA').output.firstRow.file_name,\n            '.'\n        )\n    ),\n    '_',\n    formatDateTime(variables('v_run_timestamp'),'yyyyMMddHHmmss'),\n    '.parquet'\n)",
 								"type": "Expression"
 							}
 						}
@@ -242,28 +242,28 @@
 						},
 						"records_read": {
 							"value": {
-								"value": "@activity('COPY_EXCEL_ORDERS_TO_ADLS_PARQUET').output.rowsRead",
+								"value": "@activity('COPY_SFTP_DEPARTMENTS_TO_ADLS_PARQUET').output.rowsRead",
 								"type": "Expression"
 							},
 							"type": "Int64"
 						},
 						"records_written": {
 							"value": {
-								"value": "@activity('COPY_EXCEL_ORDERS_TO_ADLS_PARQUET').output.rowsCopied",
+								"value": "@activity('COPY_SFTP_DEPARTMENTS_TO_ADLS_PARQUET').output.rowsCopied",
 								"type": "Expression"
 							},
 							"type": "Int64"
 						},
 						"source_file": {
 							"value": {
-								"value": "@activity('LKUP_EXCEL_JOB_METADATA').output.firstRow.file_name",
+								"value": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.file_name",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"target_path": {
 							"value": {
-								"value": "@activity('LKUP_EXCEL_JOB_METADATA').output.firstRow.target_path",
+								"value": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.target_path",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -299,7 +299,7 @@
 					"storedProcedureParameters": {
 						"error_dtls": {
 							"value": {
-								"value": "@activity('COPY_EXCEL_ORDERS_TO_ADLS_PARQUET').error.message",
+								"value": "@activity('COPY_SFTP_DEPARTMENTS_TO_ADLS_PARQUET').error.message",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -332,14 +332,14 @@
 						},
 						"source_file": {
 							"value": {
-								"value": "@activity('LKUP_EXCEL_JOB_METADATA').output.firstRow.file_name",
+								"value": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.file_name",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"target_path": {
 							"value": {
-								"value": "@activity('LKUP_EXCEL_JOB_METADATA').output.firstRow.target_path",
+								"value": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.target_path",
 								"type": "Expression"
 							},
 							"type": "String"
