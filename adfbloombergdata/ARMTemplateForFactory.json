@@ -4621,7 +4621,10 @@
 															},
 															"waitOnCompletion": true,
 															"parameters": {
-																"p_job_id": "p_job_id"
+																"p_job_id": {
+																	"value": "@item().job_id",
+																	"type": "Expression"
+																}
 															}
 														}
 													}
