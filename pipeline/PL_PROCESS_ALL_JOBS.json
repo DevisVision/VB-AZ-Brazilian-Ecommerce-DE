@@ -186,7 +186,7 @@
 										"value": "SFTP",
 										"activities": [
 											{
-												"name": "Execute Pipeline1",
+												"name": "EXEC_PL_INGEST_SFTP",
 												"type": "ExecutePipeline",
 												"dependsOn": [],
 												"policy": {
@@ -194,7 +194,14 @@
 												},
 												"userProperties": [],
 												"typeProperties": {
-													"waitOnCompletion": true
+													"pipeline": {
+														"referenceName": "PL_INGEST_SFTP",
+														"type": "PipelineReference"
+													},
+													"waitOnCompletion": true,
+													"parameters": {
+														"p_job_id": "p_job_id"
+													}
 												}
 											}
 										]
