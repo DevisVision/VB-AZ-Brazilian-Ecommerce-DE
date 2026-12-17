@@ -17,7 +17,10 @@
 				"typeProperties": {
 					"source": {
 						"type": "AzureSqlSource",
-						"sqlReaderQuery": "@concat(\n    'EXEC dbo.vb_get_job_dtls @job_id = ',\n    string(pipeline().parameters.p_job_id)\n)",
+						"sqlReaderQuery": {
+							"value": "@concat(\n    'EXEC dbo.vb_get_job_dtls @job_id = ',\n    string(pipeline().parameters.p_job_id)\n)",
+							"type": "Expression"
+						},
 						"queryTimeout": "02:00:00",
 						"partitionOption": "None"
 					},
@@ -45,12 +48,15 @@
 				"userProperties": [],
 				"typeProperties": {
 					"variableName": "v_run_timestamp",
-					"value": "@convertTimeZone(\n    utcNow(),\n    'UTC',\n    'India Standard Time'\n)"
+					"value": {
+						"value": "@convertTimeZone(\n    utcNow(),\n    'UTC',\n    'India Standard Time'\n)",
+						"type": "Expression"
+					}
 				}
 			},
 			{
 				"name": "COPY_SFTP_DEPARTMENTS_TO_ADLS_PARQUET",
-				"description": "Copy Instacart Excel data to ADLS in Parquet format",
+				"description": "Copy Instacart SFTP data to ADLS in Parquet format",
 				"type": "Copy",
 				"dependsOn": [
 					{

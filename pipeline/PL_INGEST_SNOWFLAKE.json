@@ -4,6 +4,7 @@
 		"activities": [
 			{
 				"name": "COPY_SNOWFLAKE_PRODUCTS_TO_ADLS_PARQUET",
+				"description": "Copy Instacart SNOWFLAKE data to ADLS in Parquet format",
 				"type": "Copy",
 				"dependsOn": [
 					{
