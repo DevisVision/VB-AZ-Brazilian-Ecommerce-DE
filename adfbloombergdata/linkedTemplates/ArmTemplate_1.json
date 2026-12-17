@@ -1673,15 +1673,14 @@
 						"userProperties": [],
 						"typeProperties": {
 							"source": {
-								"type": "DelimitedTextSource",
+								"type": "JsonSource",
 								"storeSettings": {
-									"type": "SftpReadSettings",
+									"type": "AzureBlobFSReadSettings",
 									"recursive": true,
-									"enablePartitionDiscovery": false,
-									"disableChunking": false
+									"enablePartitionDiscovery": false
 								},
 								"formatSettings": {
-									"type": "DelimitedTextReadSettings"
+									"type": "JsonReadSettings"
 								}
 							},
 							"sink": {
@@ -1694,21 +1693,17 @@
 									"type": "ParquetWriteSettings"
 								}
 							},
-							"enableStaging": false,
-							"translator": {
-								"type": "TabularTranslator",
-								"typeConversion": true,
-								"typeConversionSettings": {
-									"allowDataTruncation": true,
-									"treatBooleanAsNumber": false
-								}
-							}
+							"enableStaging": false
 						},
 						"inputs": [
 							{
-								"referenceName": "DS_SFTP_INSTACART_CSV",
+								"referenceName": "DS_ADLS_INSTACART_JSON",
 								"type": "DatasetReference",
 								"parameters": {
+									"p_file_system": {
+										"value": "@activity('LKUP_JSON_JOB_METADATA').output.firstRow.source_container",
+										"type": "Expression"
+									},
 									"p_directory": {
 										"value": "@activity('LKUP_JSON_JOB_METADATA').output.firstRow.source_path",
 										"type": "Expression"
@@ -1978,7 +1973,7 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/datasets/DS_AZSQL_BRAZIL_CONTROL')]",
-				"[concat(variables('factoryId'), '/datasets/DS_SFTP_INSTACART_CSV')]"
+				"[concat(variables('factoryId'), '/datasets/DS_ADLS_INSTACART_JSON')]"
 			]
 		},
 		{
