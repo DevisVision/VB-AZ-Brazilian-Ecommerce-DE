@@ -72,6 +72,41 @@
 			"dependsOn": []
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/DS_ADLS_MULTIPLE_FILES_SOURCE_FOLDER')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "LS_ADLS_BRAZIL_SOURCE",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"p_file_system": {
+						"type": "string"
+					},
+					"p_directory": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"folderPath": {
+							"value": "@dataset().p_directory",
+							"type": "Expression"
+						},
+						"fileSystem": {
+							"value": "@dataset().p_file_system",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			"dependsOn": []
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/DS_ADLS_SNOWFLAKE_PARQUET_SINK')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
@@ -2034,6 +2069,60 @@
 								"type": "Expression"
 							}
 						}
+					},
+					{
+						"name": "GET_MULTIPLE_FILE_CHILD_ITEMS",
+						"type": "GetMetadata",
+						"dependsOn": [
+							{
+								"activity": "SET_RUN_TIMESTAMP_IST",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataset": {
+								"referenceName": "DS_ADLS_MULTIPLE_FILES_SOURCE_FOLDER",
+								"type": "DatasetReference",
+								"parameters": {
+									"p_file_system": {
+										"value": "@activity('LKUP_MULTIPLE_FILE_JOB_METADATA').output.firstRow.source_container",
+										"type": "Expression"
+									},
+									"p_directory": {
+										"value": "@activity('LKUP_MULTIPLE_FILE_JOB_METADATA').output.firstRow.source_path",
+										"type": "Expression"
+									}
+								}
+							},
+							"fieldList": [
+								"childItems"
+							],
+							"storeSettings": {
+								"type": "AzureBlobFSReadSettings",
+								"recursive": true,
+								"enablePartitionDiscovery": false
+							},
+							"formatSettings": {
+								"type": "BinaryReadSettings"
+							}
+						}
+					},
+					{
+						"name": "Filter1",
+						"type": "Filter",
+						"dependsOn": [],
+						"userProperties": [],
+						"typeProperties": {}
 					}
 				],
 				"policy": {
@@ -2052,7 +2141,8 @@
 				"annotations": []
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/DS_AZSQL_BRAZIL_CONTROL')]"
+				"[concat(variables('factoryId'), '/datasets/DS_AZSQL_BRAZIL_CONTROL')]",
+				"[concat(variables('factoryId'), '/datasets/DS_ADLS_MULTIPLE_FILES_SOURCE_FOLDER')]"
 			]
 		},
 		{
@@ -4946,260 +5036,6 @@
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/datasets/DS_AZSQL_BRAZIL_CONTROL')]",
 				"[concat(variables('factoryId'), '/datasets/DS_SQLSERVER_BRAZIL_SOURCE')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/PL_PROCESS_ALL_JOBS')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "FEACH_ACTIVE_JOBS",
-						"type": "ForEach",
-						"dependsOn": [],
-						"userProperties": [],
-						"typeProperties": {
-							"items": {
-								"value": "@pipeline().parameters.p_job_list",
-								"type": "Expression"
-							},
-							"isSequential": true,
-							"activities": [
-								{
-									"name": "SWITCH_SOURCE_TYPE",
-									"type": "Switch",
-									"dependsOn": [],
-									"userProperties": [],
-									"typeProperties": {
-										"on": {
-											"value": "@toUpper(item().source_type)",
-											"type": "Expression"
-										},
-										"cases": [
-											{
-												"value": "CSV",
-												"activities": [
-													{
-														"name": "EXEC_PL_INGEST_CSV",
-														"type": "ExecutePipeline",
-														"dependsOn": [],
-														"policy": {
-															"secureInput": false
-														},
-														"userProperties": [],
-														"typeProperties": {
-															"pipeline": {
-																"referenceName": "PL_INGEST_CSV",
-																"type": "PipelineReference"
-															},
-															"waitOnCompletion": true,
-															"parameters": {
-																"p_job_id": {
-																	"value": "@item().job_id",
-																	"type": "Expression"
-																},
-																"p_master_pipeline_id": {
-																	"value": "@pipeline().Pipeline",
-																	"type": "Expression"
-																},
-																"p_master_run_id": {
-																	"value": "@pipeline().RunId",
-																	"type": "Expression"
-																}
-															}
-														}
-													}
-												]
-											},
-											{
-												"value": "EXCEL",
-												"activities": [
-													{
-														"name": "EXEC_PL_INGEST_EXCEL",
-														"type": "ExecutePipeline",
-														"dependsOn": [],
-														"policy": {
-															"secureInput": false
-														},
-														"userProperties": [],
-														"typeProperties": {
-															"pipeline": {
-																"referenceName": "PL_INGEST_EXCEL",
-																"type": "PipelineReference"
-															},
-															"waitOnCompletion": true,
-															"parameters": {
-																"p_job_id": {
-																	"value": "@item().job_id",
-																	"type": "Expression"
-																}
-															}
-														}
-													}
-												]
-											},
-											{
-												"value": "SQL",
-												"activities": [
-													{
-														"name": "EXEC_PL_INGEST_SQL",
-														"type": "ExecutePipeline",
-														"dependsOn": [],
-														"policy": {
-															"secureInput": false
-														},
-														"userProperties": [],
-														"typeProperties": {
-															"pipeline": {
-																"referenceName": "PL_INGEST_SQL",
-																"type": "PipelineReference"
-															},
-															"waitOnCompletion": true,
-															"parameters": {
-																"p_job_id": {
-																	"value": "@item().job_id",
-																	"type": "Expression"
-																}
-															}
-														}
-													}
-												]
-											},
-											{
-												"value": "SNOWFLAKE",
-												"activities": [
-													{
-														"name": "EXEC_PL_INGEST_SNOWFLAKE",
-														"type": "ExecutePipeline",
-														"dependsOn": [],
-														"policy": {
-															"secureInput": false
-														},
-														"userProperties": [],
-														"typeProperties": {
-															"pipeline": {
-																"referenceName": "PL_INGEST_SNOWFLAKE",
-																"type": "PipelineReference"
-															},
-															"waitOnCompletion": true,
-															"parameters": {
-																"p_job_id": {
-																	"value": "@item().job_id",
-																	"type": "Expression"
-																}
-															}
-														}
-													}
-												]
-											},
-											{
-												"value": "REST_API",
-												"activities": [
-													{
-														"name": "EXEC_PL_INGEST_REST_API",
-														"type": "ExecutePipeline",
-														"dependsOn": [],
-														"policy": {
-															"secureInput": false
-														},
-														"userProperties": [],
-														"typeProperties": {
-															"pipeline": {
-																"referenceName": "PL_INGEST_REST_API",
-																"type": "PipelineReference"
-															},
-															"waitOnCompletion": true,
-															"parameters": {
-																"p_job_id": {
-																	"value": "@item().job_id",
-																	"type": "Expression"
-																}
-															}
-														}
-													}
-												]
-											},
-											{
-												"value": "SFTP",
-												"activities": [
-													{
-														"name": "EXEC_PL_INGEST_SFTP",
-														"type": "ExecutePipeline",
-														"dependsOn": [],
-														"policy": {
-															"secureInput": false
-														},
-														"userProperties": [],
-														"typeProperties": {
-															"pipeline": {
-																"referenceName": "PL_INGEST_SFTP",
-																"type": "PipelineReference"
-															},
-															"waitOnCompletion": true,
-															"parameters": {
-																"p_job_id": {
-																	"value": "@item().job_id",
-																	"type": "Expression"
-																}
-															}
-														}
-													}
-												]
-											},
-											{
-												"value": "JSON",
-												"activities": [
-													{
-														"name": "EXEC_PL_INGEST_JSON",
-														"type": "ExecutePipeline",
-														"dependsOn": [],
-														"policy": {
-															"secureInput": false
-														},
-														"userProperties": [],
-														"typeProperties": {
-															"pipeline": {
-																"referenceName": "PL_INGEST_JSON",
-																"type": "PipelineReference"
-															},
-															"waitOnCompletion": true,
-															"parameters": {
-																"p_job_id": {
-																	"value": "@item().job_id",
-																	"type": "Expression"
-																}
-															}
-														}
-													}
-												]
-											}
-										]
-									}
-								}
-							]
-						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"parameters": {
-					"p_job_list": {
-						"type": "array"
-					}
-				},
-				"annotations": [],
-				"lastPublishTime": "2026-11-24T14:50:26Z"
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_CSV')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_EXCEL')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SQL')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SNOWFLAKE')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_REST_API')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SFTP')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_JSON')]"
 			]
 		}
 	]
