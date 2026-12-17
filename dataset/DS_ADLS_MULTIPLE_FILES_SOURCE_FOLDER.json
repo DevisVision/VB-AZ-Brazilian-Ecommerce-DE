@@ -1,0 +1,24 @@
+{
+	"name": "DS_ADLS_MULTIPLE_FILES_SOURCE_FOLDER",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS_BRAZIL_SOURCE",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"p_file_system": {
+				"type": "string"
+			},
+			"p_directory": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "Binary",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation"
+			}
+		}
+	}
+}
