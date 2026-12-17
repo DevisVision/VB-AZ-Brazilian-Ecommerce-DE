@@ -93,10 +93,34 @@
 					],
 					"storeSettings": {
 						"type": "AzureBlobFSReadSettings",
+						"recursive": true,
 						"enablePartitionDiscovery": false
 					},
 					"formatSettings": {
 						"type": "BinaryReadSettings"
+					}
+				}
+			},
+			{
+				"name": "FILTER_SUPPORTED_FILES",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "GET_MULTIPLE_FILE_CHILD_ITEMS",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('GET_MULTIPLE_FILE_CHILD_ITEMS').output.childItems",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(\n    equals(item().type, 'File'),\n    contains(\n        concat(',', toUpper(activity('LKUP_MULTIPLE_FILE_JOB_METADATA').output.firstRow.supported_formats), ','),\n        concat(',', toUpper(last(split(item().name, '.'))), ',')\n    )\n)",
+						"type": "Expression"
 					}
 				}
 			}
