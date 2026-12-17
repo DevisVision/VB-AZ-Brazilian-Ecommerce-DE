@@ -31,6 +31,10 @@
 			"type": "secureString",
 			"metadata": "Secure string for 'password' of 'LS_ONPREM_SQLSERVER'"
 		},
+		"LS_SFTP_INSTACART_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'LS_SFTP_INSTACART'"
+		},
 		"LS_SNOWFLAKE_INSTACART_password": {
 			"type": "secureString",
 			"metadata": "Secure string for 'password' of 'LS_SNOWFLAKE_INSTACART'"
@@ -98,6 +102,18 @@
 		"LS_ONPREM_SQLSERVER_properties_typeProperties_userName": {
 			"type": "string",
 			"defaultValue": "vb-admin"
+		},
+		"LS_SFTP_INSTACART_properties_typeProperties_host": {
+			"type": "string",
+			"defaultValue": "adlsdevbloombergdata.blob.core.windows.net"
+		},
+		"LS_SFTP_INSTACART_properties_typeProperties_hostKeyFingerprint": {
+			"type": "string",
+			"defaultValue": "ecdsa-sha2-nistp256 256 69:17:83:78:c8:9e:ca:b5:63:c7:2e:89:85:af:02:1d"
+		},
+		"LS_SFTP_INSTACART_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "adlsdevbloombergdata.vbsftpuser"
 		},
 		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
 			"type": "string",
@@ -169,6 +185,9 @@
 					"LS_AZSQL_BLOOMBERG_password": {
 						"value": "[parameters('LS_AZSQL_BLOOMBERG_password')]"
 					},
+					"LS_SFTP_INSTACART_password": {
+						"value": "[parameters('LS_SFTP_INSTACART_password')]"
+					},
 					"LS_SNOWFLAKE_INSTACART_password": {
 						"value": "[parameters('LS_SNOWFLAKE_INSTACART_password')]"
 					},
@@ -210,6 +229,15 @@
 					},
 					"LS_DUMMYJSON_API_properties_typeProperties_url": {
 						"value": "[parameters('LS_DUMMYJSON_API_properties_typeProperties_url')]"
+					},
+					"LS_SFTP_INSTACART_properties_typeProperties_host": {
+						"value": "[parameters('LS_SFTP_INSTACART_properties_typeProperties_host')]"
+					},
+					"LS_SFTP_INSTACART_properties_typeProperties_hostKeyFingerprint": {
+						"value": "[parameters('LS_SFTP_INSTACART_properties_typeProperties_hostKeyFingerprint')]"
+					},
+					"LS_SFTP_INSTACART_properties_typeProperties_userName": {
+						"value": "[parameters('LS_SFTP_INSTACART_properties_typeProperties_userName')]"
 					},
 					"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
 						"value": "[parameters('LS_SNOWFLAKE_INSTACART_properties_typeProperties_database')]"

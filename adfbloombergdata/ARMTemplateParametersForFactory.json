@@ -23,6 +23,9 @@
 		"LS_ONPREM_SQLSERVER_password": {
 			"value": ""
 		},
+		"LS_SFTP_INSTACART_password": {
+			"value": ""
+		},
 		"LS_SNOWFLAKE_INSTACART_password": {
 			"value": ""
 		},
@@ -73,6 +76,15 @@
 		},
 		"LS_ONPREM_SQLSERVER_properties_typeProperties_userName": {
 			"value": "vb-admin"
+		},
+		"LS_SFTP_INSTACART_properties_typeProperties_host": {
+			"value": "adlsdevbloombergdata.blob.core.windows.net"
+		},
+		"LS_SFTP_INSTACART_properties_typeProperties_hostKeyFingerprint": {
+			"value": "ecdsa-sha2-nistp256 256 69:17:83:78:c8:9e:ca:b5:63:c7:2e:89:85:af:02:1d"
+		},
+		"LS_SFTP_INSTACART_properties_typeProperties_userName": {
+			"value": "adlsdevbloombergdata.vbsftpuser"
 		},
 		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
 			"value": "VB_INSTACART_DB"

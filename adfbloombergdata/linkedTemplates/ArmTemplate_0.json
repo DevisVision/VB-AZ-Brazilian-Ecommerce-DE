@@ -27,6 +27,10 @@
 			"type": "secureString",
 			"metadata": "Secure string for 'password' of 'LS_AZSQL_BLOOMBERG'"
 		},
+		"LS_SFTP_INSTACART_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'LS_SFTP_INSTACART'"
+		},
 		"LS_SNOWFLAKE_INSTACART_password": {
 			"type": "secureString",
 			"metadata": "Secure string for 'password' of 'LS_SNOWFLAKE_INSTACART'"
@@ -82,6 +86,18 @@
 		"LS_DUMMYJSON_API_properties_typeProperties_url": {
 			"type": "string",
 			"defaultValue": "https://dummyjson.com"
+		},
+		"LS_SFTP_INSTACART_properties_typeProperties_host": {
+			"type": "string",
+			"defaultValue": "adlsdevbloombergdata.blob.core.windows.net"
+		},
+		"LS_SFTP_INSTACART_properties_typeProperties_hostKeyFingerprint": {
+			"type": "string",
+			"defaultValue": "ecdsa-sha2-nistp256 256 69:17:83:78:c8:9e:ca:b5:63:c7:2e:89:85:af:02:1d"
+		},
+		"LS_SFTP_INSTACART_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "adlsdevbloombergdata.vbsftpuser"
 		},
 		"LS_SNOWFLAKE_INSTACART_properties_typeProperties_database": {
 			"type": "string",
@@ -250,6 +266,29 @@
 					"url": "[parameters('LS_DUMMYJSON_API_properties_typeProperties_url')]",
 					"enableServerCertificateValidation": true,
 					"authenticationType": "Anonymous"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/LS_SFTP_INSTACART')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Keep SFTP disabled until we are ready to test.",
+				"annotations": [],
+				"type": "Sftp",
+				"typeProperties": {
+					"host": "[parameters('LS_SFTP_INSTACART_properties_typeProperties_host')]",
+					"port": 22,
+					"skipHostKeyValidation": false,
+					"hostKeyFingerprint": "[parameters('LS_SFTP_INSTACART_properties_typeProperties_hostKeyFingerprint')]",
+					"authenticationType": "Basic",
+					"userName": "[parameters('LS_SFTP_INSTACART_properties_typeProperties_userName')]",
+					"password": {
+						"type": "SecureString",
+						"value": "[parameters('LS_SFTP_INSTACART_password')]"
+					}
 				}
 			},
 			"dependsOn": []
@@ -719,52 +758,6 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/linkedServices/LS_ADLS_BRAZIL_SOURCE')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/DS_ADLS_SNOWFLAKE_PARQUET_SINK')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"linkedServiceName": {
-					"referenceName": "LS_ADLS_BRAZIL_LANDING",
-					"type": "LinkedServiceReference"
-				},
-				"parameters": {
-					"p_container": {
-						"type": "string"
-					},
-					"p_folder_path": {
-						"type": "string"
-					},
-					"p_file_name": {
-						"type": "string"
-					}
-				},
-				"annotations": [],
-				"type": "Parquet",
-				"typeProperties": {
-					"location": {
-						"type": "AzureBlobFSLocation",
-						"fileName": {
-							"value": "@dataset().p_file_name",
-							"type": "Expression"
-						},
-						"folderPath": {
-							"value": "@dataset().p_folder_path",
-							"type": "Expression"
-						},
-						"fileSystem": {
-							"value": "@dataset().p_container",
-							"type": "Expression"
-						}
-					},
-					"compressionCodec": "snappy"
-				},
-				"schema": []
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/linkedServices/LS_ADLS_BRAZIL_LANDING')]"
 			]
 		}
 	]
