@@ -104,7 +104,11 @@
 				"inputs": [
 					{
 						"referenceName": "DS_SFTP_INSTACART_CSV",
-						"type": "DatasetReference"
+						"type": "DatasetReference",
+						"parameters": {
+							"p_directory": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.source_path",
+							"p_file_name": "@activity('LKUP_SFTP_JOB_METADATA').output.firstRow.file_name"
+						}
 					}
 				],
 				"outputs": [
