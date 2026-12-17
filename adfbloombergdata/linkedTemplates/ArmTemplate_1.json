@@ -2166,7 +2166,7 @@
 									"userProperties": [],
 									"typeProperties": {
 										"on": {
-											"value": "@toLower(last(split(item().name, '.')))",
+											"value": "@toUpper(last(split(item().name, '.')))",
 											"type": "Expression"
 										},
 										"cases": [
