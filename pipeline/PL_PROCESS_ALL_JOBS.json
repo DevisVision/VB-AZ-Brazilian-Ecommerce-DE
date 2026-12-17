@@ -200,7 +200,7 @@
 													},
 													"waitOnCompletion": true,
 													"parameters": {
-														"p_job_id": "p_job_id"
+														"p_job_id": "@item().job_id"
 													}
 												}
 											}
