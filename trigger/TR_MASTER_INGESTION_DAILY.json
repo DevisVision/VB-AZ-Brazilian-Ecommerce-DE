@@ -1,0 +1,26 @@
+{
+	"name": "TR_MASTER_INGESTION_DAILY",
+	"properties": {
+		"description": "Daily scheduled execution of the metadata-driven master ingestion pipeline.",
+		"annotations": [],
+		"runtimeState": "Stopped",
+		"pipelines": [],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2026-12-18T10:45:00",
+				"timeZone": "India Standard Time",
+				"schedule": {
+					"minutes": [
+						0
+					],
+					"hours": [
+						2
+					]
+				}
+			}
+		}
+	}
+}
