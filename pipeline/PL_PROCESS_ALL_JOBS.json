@@ -221,6 +221,33 @@
 												}
 											}
 										]
+									},
+									{
+										"value": "MULTIPLE_FILE",
+										"activities": [
+											{
+												"name": "EXEC_PL_INGEST_MULTIPLE_FILES",
+												"type": "ExecutePipeline",
+												"dependsOn": [],
+												"policy": {
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"pipeline": {
+														"referenceName": "PL_INGEST_MULTIPLE_FILES",
+														"type": "PipelineReference"
+													},
+													"waitOnCompletion": true,
+													"parameters": {
+														"p_job_id": {
+															"value": "@item().job_id",
+															"type": "Expression"
+														}
+													}
+												}
+											}
+										]
 									}
 								]
 							}
