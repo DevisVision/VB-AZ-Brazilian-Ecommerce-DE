@@ -87,7 +87,8 @@
 		],
 		"parameters": {
 			"Trigger": {
-				"type": "string"
+				"type": "string",
+				"defaultValue": "ALL"
 			}
 		},
 		"variables": {
