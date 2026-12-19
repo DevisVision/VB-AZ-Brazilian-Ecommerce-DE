@@ -14,7 +14,7 @@
 				"typeProperties": {
 					"variableName": "Trigger_variable",
 					"value": {
-						"value": "@toUpper(trim(string(pipeline().parameters.Trigger)))",
+						"value": "@if(\n    empty(trim(string(pipeline().parameters.Trigger))),\n    'ALL',\n    toUpper(trim(string(pipeline().parameters.Trigger)))\n)",
 						"type": "Expression"
 					}
 				}
