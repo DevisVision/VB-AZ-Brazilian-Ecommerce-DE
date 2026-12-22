@@ -6,6 +6,10 @@
 			"type": "string",
 			"metadata": "Data Factory name",
 			"defaultValue": "adfbloombergdata"
+		},
+		"TR_MASTER_INGESTION_DAILY_properties_PL_MASTER_INGESTION_parameters_Trigger": {
+			"type": "string",
+			"defaultValue": "all"
 		}
 	},
 	"variables": {
@@ -237,6 +241,33 @@
 														}
 													}
 												]
+											},
+											{
+												"value": "MULTIPLE_FILE",
+												"activities": [
+													{
+														"name": "EXEC_PL_INGEST_MULTIPLE_FILES",
+														"type": "ExecutePipeline",
+														"dependsOn": [],
+														"policy": {
+															"secureInput": false
+														},
+														"userProperties": [],
+														"typeProperties": {
+															"pipeline": {
+																"referenceName": "PL_INGEST_MULTIPLE_FILES",
+																"type": "PipelineReference"
+															},
+															"waitOnCompletion": true,
+															"parameters": {
+																"p_job_id": {
+																	"value": "@item().job_id",
+																	"type": "Expression"
+																}
+															}
+														}
+													}
+												]
 											}
 										]
 									}
@@ -276,7 +307,7 @@
 						"typeProperties": {
 							"variableName": "Trigger_variable",
 							"value": {
-								"value": "@toUpper(trim(string(pipeline().parameters.Trigger)))",
+								"value": "@if(\n    empty(trim(string(pipeline().parameters.Trigger))),\n    'ALL',\n    toUpper(trim(string(pipeline().parameters.Trigger)))\n)",
 								"type": "Expression"
 							}
 						}
@@ -353,7 +384,8 @@
 				},
 				"parameters": {
 					"Trigger": {
-						"type": "string"
+						"type": "string",
+						"defaultValue": "ALL"
 					}
 				},
 				"variables": {
@@ -366,6 +398,47 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/pipelines/PL_PROCESS_ALL_JOBS')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/TR_MASTER_INGESTION_DAILY')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Daily scheduled execution of the metadata-driven master ingestion pipeline.",
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "PL_MASTER_INGESTION",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"Trigger": "[parameters('TR_MASTER_INGESTION_DAILY_properties_PL_MASTER_INGESTION_parameters_Trigger')]"
+						}
+					}
+				],
+				"type": "ScheduleTrigger",
+				"typeProperties": {
+					"recurrence": {
+						"frequency": "Day",
+						"interval": 1,
+						"startTime": "2026-12-23T00:00:01",
+						"timeZone": "India Standard Time",
+						"schedule": {
+							"minutes": [
+								0
+							],
+							"hours": [
+								2
+							]
+						}
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/PL_MASTER_INGESTION')]"
 			]
 		}
 	]

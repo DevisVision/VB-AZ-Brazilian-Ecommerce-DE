@@ -139,6 +139,10 @@
 			"type": "string",
 			"defaultValue": "MRUZZKQ-MF59567.snowflakecomputing.com"
 		},
+		"TR_MASTER_INGESTION_DAILY_properties_PL_MASTER_INGESTION_parameters_Trigger": {
+			"type": "string",
+			"defaultValue": "all"
+		},
 		"vbbloombergSHIR_properties_typeProperties_linkedInfo_resourceId": {
 			"type": "string",
 			"defaultValue": "/subscriptions/ebf9de76-97ab-4029-b09a-0e5b73edc314/resourceGroups/rg-vb-az-ecommerce-dev/providers/Microsoft.DataFactory/factories/adfvbecommercedev/integrationruntimes/SHIR-ECOMMERCE-ONPREM"
@@ -5172,7 +5176,7 @@
 						"typeProperties": {
 							"variableName": "Trigger_variable",
 							"value": {
-								"value": "@toUpper(trim(string(pipeline().parameters.Trigger)))",
+								"value": "@if(\n    empty(trim(string(pipeline().parameters.Trigger))),\n    'ALL',\n    toUpper(trim(string(pipeline().parameters.Trigger)))\n)",
 								"type": "Expression"
 							}
 						}
@@ -5249,7 +5253,8 @@
 				},
 				"parameters": {
 					"Trigger": {
-						"type": "string"
+						"type": "string",
+						"defaultValue": "ALL"
 					}
 				},
 				"variables": {
@@ -5490,6 +5495,33 @@
 														}
 													}
 												]
+											},
+											{
+												"value": "MULTIPLE_FILE",
+												"activities": [
+													{
+														"name": "EXEC_PL_INGEST_MULTIPLE_FILES",
+														"type": "ExecutePipeline",
+														"dependsOn": [],
+														"policy": {
+															"secureInput": false
+														},
+														"userProperties": [],
+														"typeProperties": {
+															"pipeline": {
+																"referenceName": "PL_INGEST_MULTIPLE_FILES",
+																"type": "PipelineReference"
+															},
+															"waitOnCompletion": true,
+															"parameters": {
+																"p_job_id": {
+																	"value": "@item().job_id",
+																	"type": "Expression"
+																}
+															}
+														}
+													}
+												]
 											}
 										]
 									}
@@ -5516,7 +5548,8 @@
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SNOWFLAKE')]",
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_REST_API')]",
 				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_SFTP')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_JSON')]"
+				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_JSON')]",
+				"[concat(variables('factoryId'), '/pipelines/PL_INGEST_MULTIPLE_FILES')]"
 			]
 		},
 		{
@@ -6502,6 +6535,47 @@
 				"version": "1.1"
 			},
 			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/TR_MASTER_INGESTION_DAILY')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Daily scheduled execution of the metadata-driven master ingestion pipeline.",
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "PL_MASTER_INGESTION",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"Trigger": "[parameters('TR_MASTER_INGESTION_DAILY_properties_PL_MASTER_INGESTION_parameters_Trigger')]"
+						}
+					}
+				],
+				"type": "ScheduleTrigger",
+				"typeProperties": {
+					"recurrence": {
+						"frequency": "Day",
+						"interval": 1,
+						"startTime": "2026-12-23T00:00:01",
+						"timeZone": "India Standard Time",
+						"schedule": {
+							"minutes": [
+								0
+							],
+							"hours": [
+								2
+							]
+						}
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/PL_MASTER_INGESTION')]"
+			]
 		},
 		{
 			"name": "[concat(parameters('factoryName'), '/vbbloombergSHIR')]",

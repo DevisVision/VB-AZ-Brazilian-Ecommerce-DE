@@ -139,6 +139,10 @@
 			"type": "string",
 			"defaultValue": "MRUZZKQ-MF59567.snowflakecomputing.com"
 		},
+		"TR_MASTER_INGESTION_DAILY_properties_PL_MASTER_INGESTION_parameters_Trigger": {
+			"type": "string",
+			"defaultValue": "all"
+		},
 		"vbbloombergSHIR_properties_typeProperties_linkedInfo_resourceId": {
 			"type": "string",
 			"defaultValue": "/subscriptions/ebf9de76-97ab-4029-b09a-0e5b73edc314/resourceGroups/rg-vb-az-ecommerce-dev/providers/Microsoft.DataFactory/factories/adfvbecommercedev/integrationruntimes/SHIR-ECOMMERCE-ONPREM"
@@ -309,6 +313,9 @@
 				"parameters": {
 					"factoryName": {
 						"value": "[parameters('factoryName')]"
+					},
+					"TR_MASTER_INGESTION_DAILY_properties_PL_MASTER_INGESTION_parameters_Trigger": {
+						"value": "[parameters('TR_MASTER_INGESTION_DAILY_properties_PL_MASTER_INGESTION_parameters_Trigger')]"
 					}
 				}
 			},
