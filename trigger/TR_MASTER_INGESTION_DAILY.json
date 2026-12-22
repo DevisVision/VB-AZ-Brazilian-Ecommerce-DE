@@ -9,6 +9,9 @@
 				"pipelineReference": {
 					"referenceName": "PL_MASTER_INGESTION",
 					"type": "PipelineReference"
+				},
+				"parameters": {
+					"Trigger": "all"
 				}
 			}
 		],
